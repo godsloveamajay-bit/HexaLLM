@@ -95,6 +95,29 @@ function OfflineBanner() {
   )
 }
 
+
+
+function InstallPrompt() {
+  const [prompt, setPrompt] = useState<any>(null)
+  const [hidden, setHidden] = useState(false)
+  useEffect(() => {
+    const handler = (e: any) => {
+      e.preventDefault()
+      setPrompt(e)
+    }
+    window.addEventListener('beforeinstallprompt', handler)
+    return () => window.removeEventListener('beforeinstallprompt', handler)
+  }, [])
+  if (!prompt || hidden) return null
+  return (
+    <div className="fixed bottom-4 right-4 z-50 flex items-center gap-2 rounded-xl border border-gray-700 bg-gray-900 px-4 py-3 shadow-xl">
+      <span className="text-sm text-gray-200">Install HexaLLM</span>
+      <button onClick={async () => { await prompt.prompt(); setPrompt(null) }} className="btn-primary px-3 py-1.5 text-xs">Install</button>
+      <button onClick={() => setHidden(true)} className="text-gray-500 hover:text-gray-200">✕</button>
+    </div>
+  )
+}
+
 export default function App() {
   // The dev host (dev.hexallm.co.uk / localhost) serves a completely
   // separate developer portal — never the consumer site.
@@ -102,6 +125,7 @@ export default function App() {
     return (
       <>
       <OfflineBanner />
+      <InstallPrompt />
       <Suspense fallback={<PageSpinner />}>
         <DevPortal />
       </Suspense>
@@ -111,6 +135,7 @@ export default function App() {
   return (
     <>
       <OfflineBanner />
+      <InstallPrompt />
       <CommandPalette />
       <Suspense fallback={<PageSpinner />}>
         <Routes>
