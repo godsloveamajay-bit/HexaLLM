@@ -1,2 +1,2 @@
 """HexaLLM — AI coding assistant for the terminal."""
-__version__ = "15.32.0"
+__version__ = "15.33.0"

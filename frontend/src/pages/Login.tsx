@@ -73,7 +73,7 @@ export default function LoginPage() {
         </div>
 
         <div className="card">
-          <h2 className="text-lg font-semibold text-gray-100 mb-6">Sign in to your account</h2>
+          <h2 className="text-lg font-semibold text-gray-100 mb-6">Welcome back, legend</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="label">Email</label>
@@ -111,7 +111,7 @@ export default function LoginPage() {
             </div>
             <button type="submit" disabled={loading} className="btn-primary w-full justify-center py-2.5">
               {loading ? <Loader2 className="w-4 h-4 animate-spin mr-2" /> : null}
-              Sign In
+              Let’s go
             </button>
           </form>
           <div className="mt-5 flex items-center justify-between text-sm">

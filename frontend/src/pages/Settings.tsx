@@ -526,7 +526,7 @@ export default function SettingsPage() {
 
       {/* Plan / Billing */}
       <div className="card">
-        <h2 className="font-semibold text-gray-100 mb-4">Plan & Billing</h2>
+        <h2 className="font-semibold text-gray-100 mb-4">Money moves</h2>
         <p className="text-sm text-gray-500 mb-4">
           {user?.subscription
             ? "You're on the " + (user.subscription.plan?.name || 'Hyper') + ' plan (' + user.subscription.status + ').'
@@ -545,7 +545,7 @@ export default function SettingsPage() {
 
       {/* Data (export / import) */}
       <div className="card">
-        <h2 className="font-semibold text-gray-100 mb-4">Data</h2>
+        <h2 className="font-semibold text-gray-100 mb-4">Your stuff</h2>
         <p className="text-sm text-gray-500 mb-4">
           Export all your chats as a ZIP (JSONL + Markdown) or import a previously exported archive.
         </p>
@@ -577,7 +577,7 @@ export default function SettingsPage() {
 
       {/* Account info */}
       <div className="card">
-        <h2 className="font-semibold text-gray-100 mb-4">Account Information</h2>
+        <h2 className="font-semibold text-gray-100 mb-4">Your stats</h2>
         <dl className="space-y-3">
           {[
             { label: 'Username', value: user?.username },

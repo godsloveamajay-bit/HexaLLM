@@ -1913,7 +1913,7 @@ export default function ChatPage() {
                     </button>
                   )}
                   <p className="text-sm text-gray-500 mt-3 max-w-md mx-auto text-center">
-                    I'm HexaLLM — code, write, analyze, create. Pick a model and start chatting.
+                    I'm HexaLLM — code, write, analyze, create. Pick a model and let's get it.
                   </p>
                 </>
               )}

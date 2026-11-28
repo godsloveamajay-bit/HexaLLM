@@ -183,14 +183,14 @@ export default function LandingPage() {
           <div>
             <p className="text-sm font-medium text-primary-400">HexaLLM</p>
             <h1 className="mt-4 text-4xl font-semibold tracking-tight sm:text-6xl">
-              Local AI, presented like a product.
+              Local AI, zero cap.
             </h1>
             <p className="mt-6 max-w-xl text-base leading-7 text-gray-400">
               Chat, agents, workflows, and an OpenAI-compatible API on your own host. Fast models, private data, and tools you control.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/register" className="rounded-md bg-primary-500 px-5 py-3 text-sm font-medium text-white hover:bg-primary-400">
-                Create account
+                Join the crew
               </Link>
               <Link to="/login" className="rounded-md border border-gray-700 px-5 py-3 text-sm font-medium text-gray-200 hover:bg-gray-900">
                 Sign in
