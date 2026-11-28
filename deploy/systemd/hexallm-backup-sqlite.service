@@ -1,0 +1,13 @@
+[Unit]
+Description=HexaLLM SQLite backup (native systemd deployment)
+Documentation=file:///root/HexaLLM/deploy/backup-sqlite.sh
+After=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/HexaLLM
+ExecStart=/root/HexaLLM/deploy/backup-sqlite.sh
+# Keep the snapshot from competing with inference for I/O.
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

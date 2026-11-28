@@ -8,14 +8,15 @@
 #   hexallm-warmup.service   — preloads both engines' resident models
 #   hexallm-backend.service  — FastAPI backend (routes 7B → vLLM, rest → ollama)
 #   hexallm-tunnel.service   — cloudflared tunnel
-#   hexallm-backup.timer, hexallm-monitor.timer
+#   hexallm-backup-sqlite.timer — nightly SQLite snapshot (native stack)
+#   hexallm-monitor.timer        — hourly public health check
 set -euo pipefail
 
 cd "$(dirname "$0")"
 
 cp hexallm-vllm.service ollama.service hexallm-warmup.service \
    hexallm-backend.service hexallm-tunnel.service \
-   hexallm-backup.service hexallm-backup.timer \
+   hexallm-backup-sqlite.service hexallm-backup-sqlite.timer \
    hexallm-monitor.service hexallm-monitor.timer /etc/systemd/system/
 
 cp hexallm-warmup.sh /usr/local/bin/hexallm-warmup.sh
@@ -34,7 +35,7 @@ systemctl enable --now hexallm-backend.service
 systemctl disable --now cloudflared.service || true
 systemctl enable --now hexallm-tunnel.service
 
-systemctl enable --now hexallm-backup.timer hexallm-monitor.timer
+systemctl enable --now hexallm-backup-sqlite.timer hexallm-monitor.timer
 
-echo "✅ Installed: hexallm-vllm, ollama, hexallm-warmup, hexallm-backend, hexallm-tunnel, hexallm-backup.timer, hexallm-monitor.timer"
+echo "✅ Installed: hexallm-vllm, ollama, hexallm-warmup, hexallm-backend, hexallm-tunnel, hexallm-backup-sqlite.timer, hexallm-monitor.timer"
 echo "   Old cloudflared.service stopped and disabled."

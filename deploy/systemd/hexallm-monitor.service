@@ -4,5 +4,5 @@ After=network-online.target
 
 [Service]
 Type=oneshot
-User=hexallm
-ExecStart=/home/hexallm/HexaLLM/deploy/monitor.sh
+WorkingDirectory=/root/HexaLLM
+ExecStart=/root/HexaLLM/deploy/monitor.sh
