@@ -130,7 +130,7 @@ export default function Sidebar({ collapsed, mobileOpen, onCloseMobile }: Props)
       <aside className="flex flex-col w-16 bg-gray-900/95 light:bg-white/90 border-r border-gray-800 light:border-gray-300/40
                         flex-shrink-0">
         <div className="p-2 space-y-1">
-          <button onClick={startNew} title="Start new chat" aria-label="Start new chat"
+          <button onClick={startNew} title="New chat" aria-label="New chat"
             className="w-full p-2.5 rounded-lg flex justify-center text-gray-400 hover:text-gray-100 hover:bg-gray-800 transition-colors">
             <Pencil className="w-4 h-4" />
           </button>
@@ -190,11 +190,11 @@ export default function Sidebar({ collapsed, mobileOpen, onCloseMobile }: Props)
         <X className="w-4 h-4" />
       </button>
 
-      {/* Recent header */}
+      {/* Your chats header */}
       <div className="px-3 pt-3 pb-1 flex items-center justify-between">
-        <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide px-1">Recent</span>
+        <span className="text-xs font-semibold text-gray-400 uppercase tracking-wide px-1">Your chats</span>
         {user && (
-          <button onClick={startNew} title="Start new chat" aria-label="Start new chat"
+          <button onClick={startNew} title="New chat" aria-label="New chat"
             className="p-1.5 rounded-lg text-gray-400 hover:text-gray-100 hover:bg-gray-800 transition-colors">
             <Pencil className="w-4 h-4" />
           </button>

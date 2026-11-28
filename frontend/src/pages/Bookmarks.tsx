@@ -54,7 +54,7 @@ export default function BookmarksPage() {
   return (
     <div className="p-4 sm:p-6 max-w-5xl mx-auto space-y-4">
       <div>
-        <h1 className="text-2xl font-bold text-gray-100">Bookmarked Messages</h1>
+        <h1 className="text-2xl font-bold text-gray-100">Saved messages</h1>
         <p className="text-gray-400 mt-1">Saved messages across your chats.</p>
       </div>
 
@@ -66,7 +66,7 @@ export default function BookmarksPage() {
       ) : items.length === 0 ? (
         <div className="card py-10 text-center text-gray-500">
           <Star className="w-10 h-10 mx-auto mb-2" />
-          <p>No bookmarked messages yet. Use “Save” on any chat message.</p>
+          <p>Nothing saved yet. Hit Save on any chat message.</p>
         </div>
       ) : (
         <div className="space-y-3">

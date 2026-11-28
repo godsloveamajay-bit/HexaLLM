@@ -308,7 +308,7 @@ export default function RemoteCLIPage() {
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-100 flex items-center gap-2">
           <Terminal className="w-6 h-6 text-primary-400" />
-          Remote CLI
+          Remote machine
         </h1>
         <p className="text-gray-400 mt-1">
           Dispatch tasks to a <code className="text-primary-400 text-sm">hexallm daemon</code> running on any connected machine.
@@ -322,7 +322,7 @@ export default function RemoteCLIPage() {
           {/* Connected sessions */}
           <div className="card">
             <div className="flex items-center justify-between mb-3">
-              <h2 className="text-sm font-semibold text-gray-100">Connected Machines</h2>
+              <h2 className="text-sm font-semibold text-gray-100">Your machines</h2>
               <button onClick={loadSessions} className="btn-ghost p-1" title="Refresh" aria-label="Refresh">
                 <RefreshCw className={clsx('w-3.5 h-3.5', loadingSessions && 'animate-spin')} />
               </button>

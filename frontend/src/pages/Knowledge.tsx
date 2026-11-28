@@ -306,10 +306,10 @@ function KBDetail({ kb, onChanged, onDelete }: {
 
       <div className="card">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-base font-semibold text-gray-100">Documents</h3>
+          <h3 className="text-base font-semibold text-gray-100">Your files</h3>
           <div className="flex gap-2">
             <button onClick={() => setShowCrawl((v) => !v)} className="btn-secondary gap-1.5">
-              <Globe className="w-4 h-4" /> Add URL
+              <Globe className="w-4 h-4" /> Grab a URL
             </button>
             <input
               ref={fileRef}
@@ -326,7 +326,7 @@ function KBDetail({ kb, onChanged, onDelete }: {
             >
               {uploading
                 ? <><Loader2 className="w-4 h-4 animate-spin" /> Uploading...</>
-                : <><Upload className="w-4 h-4" /> Upload Files</>}
+                : <><Upload className="w-4 h-4" /> Drop files</>}
             </button>
           </div>
         </div>
@@ -356,7 +356,7 @@ function KBDetail({ kb, onChanged, onDelete }: {
         ) : docs.length === 0 ? (
           <div className="py-10 text-center text-gray-600">
             <FileText className="w-10 h-10 mx-auto mb-2" />
-            <p>No documents yet — upload PDFs, Markdown, text, or CSV files to get started.</p>
+            <p>No files yet — drop PDFs, Markdown, text, or CSV to get started.</p>
           </div>
         ) : (
           <div className="divide-y divide-gray-800">
@@ -386,12 +386,12 @@ function KBDetail({ kb, onChanged, onDelete }: {
       </div>
 
       <div className="card">
-        <h3 className="text-base font-semibold text-gray-100 mb-3">Test Retrieval</h3>
+        <h3 className="text-base font-semibold text-gray-100 mb-3">Test the brain</h3>
         <form onSubmit={runQuery} className="flex gap-2 mb-3">
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ask a question about your documents..."
+            placeholder="Ask your docs anything..."
             className="input flex-1"
           />
           <label className="flex items-center gap-1.5 text-xs text-gray-400">

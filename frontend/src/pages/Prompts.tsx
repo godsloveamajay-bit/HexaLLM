@@ -140,11 +140,11 @@ export default function PromptsPage() {
     <div className="p-4 sm:p-6 max-w-6xl mx-auto space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-100">Prompt Library</h1>
+          <h1 className="text-2xl font-bold text-gray-100">Prompt stash</h1>
           <p className="text-gray-400 mt-1">Save, version, and reuse prompts.</p>
         </div>
         <button onClick={() => setShowCreate((v) => !v)} className="btn-primary">
-          <Plus className="w-4 h-4" /> New Prompt
+          <Plus className="w-4 h-4" /> New prompt
         </button>
       </div>
 
@@ -169,7 +169,7 @@ export default function PromptsPage() {
         <div className="card space-y-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
-            <input className="input pl-9" placeholder="Search prompts..." value={search} onChange={(e) => setSearch(e.target.value)} />
+            <input className="input pl-9" placeholder="Hunt prompts..." value={search} onChange={(e) => setSearch(e.target.value)} />
           </div>
           {loading ? (
             <div className="space-y-2 py-4">
@@ -178,7 +178,7 @@ export default function PromptsPage() {
               <Skeleton className="h-10 w-2/3" />
             </div>
           ) : prompts.length === 0 ? (
-            <p className="text-sm text-gray-500 py-6 text-center">No prompts yet.</p>
+            <p className="text-sm text-gray-500 py-6 text-center">No prompts stashed yet.</p>
           ) : (
             <div className="space-y-1 max-h-[60vh] overflow-y-auto">
               {prompts.map((p) => (
@@ -239,7 +239,7 @@ export default function PromptsPage() {
               <div className="border-t border-gray-800 pt-3">
                 <div className="flex items-center gap-2 mb-2">
                   <History className="w-4 h-4 text-gray-400" />
-                  <p className="text-sm font-medium text-gray-200">Version history</p>
+                  <p className="text-sm font-medium text-gray-200">Past versions</p>
                 </div>
                 <div className="space-y-2 max-h-48 overflow-y-auto">
                   {versions.map((v) => (

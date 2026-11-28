@@ -124,7 +124,7 @@ export default function ImageGenPage() {
   return (
     <div className="p-4 sm:p-6 max-w-5xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-100">Image Generation</h1>
+        <h1 className="text-2xl font-bold text-gray-100">Image cooking</h1>
         <p className="text-gray-400 mt-1">Generate images from text with Stable Diffusion</p>
       </div>
 

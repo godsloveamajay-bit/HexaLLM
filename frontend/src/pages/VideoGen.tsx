@@ -143,7 +143,7 @@ export default function VideoGenPage() {
   return (
     <div className="p-4 sm:p-6 max-w-5xl mx-auto">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-100">Video Generation</h1>
+        <h1 className="text-2xl font-bold text-gray-100">Video cooking</h1>
         <p className="text-gray-400 mt-1">Create AI video clips with Puter — free, no API key</p>
       </div>
 

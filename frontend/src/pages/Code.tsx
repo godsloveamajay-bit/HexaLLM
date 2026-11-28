@@ -288,7 +288,7 @@ export default function CodePage() {
     <div className="p-4 sm:p-6 max-w-7xl mx-auto space-y-4">
       <div>
         <h1 className="text-2xl font-bold text-gray-100 flex items-center gap-2">
-          <Code2 className="w-6 h-6 text-primary-400" /> Code Workspace
+          <Code2 className="w-6 h-6 text-primary-400" /> Code lab
         </h1>
         <p className="text-gray-400 mt-1">Browse, edit, run commands, and invoke the HexaLLM coding agent on this machine.</p>
       </div>
@@ -327,7 +327,7 @@ export default function CodePage() {
 
 
           <div className="card space-y-3">
-            <h2 className="text-sm font-semibold text-gray-100">Computer Control</h2>
+            <h2 className="text-sm font-semibold text-gray-100">Machine control</h2>
             <div className="grid gap-2 sm:grid-cols-2">
               <input value={inputText} onChange={(e) => setInputText(e.target.value)} placeholder="Text to type" className="input text-sm" />
               <button onClick={runInputText} className="btn-secondary px-3 py-2 text-xs">Type Text</button>
