@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { slangifyHttpError, slangMode } from './slang'
 
 // In Tauri production builds set VITE_API_URL to your hosted backend, e.g.:
 //   VITE_API_URL=https://api.yourserver.com/api/v1
@@ -27,6 +28,13 @@ api.interceptors.response.use(
       localStorage.removeItem('token')
       localStorage.removeItem('user')
       window.location.href = '/login'
+    }
+    // Playful slang wording, when enabled. Mutate the response detail so every
+    // caller's existing parseApiError picks it up without per-page changes.
+    if (slangMode() && error.response?.data) {
+      const fallback = error.message || 'Something went sideways.'
+      error.response.data.detail = slangifyHttpError(error, fallback)
+      error.message = error.response.data.detail
     }
     return Promise.reject(error)
   }

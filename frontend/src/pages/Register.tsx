@@ -5,7 +5,7 @@ import { useAuth } from '../store/auth'
 import { postLoginPath } from '../lib/devFeatures'
 import { baseURL } from '../lib/api'
 import toast from 'react-hot-toast'
-import { slangifyAuthError } from '../lib/slang'
+import { slangifyHttpError } from '../lib/slang'
 import { LogoMark } from '../components/Logo'
 
 const PROVIDERS = [
@@ -20,7 +20,7 @@ function oauthRedirect(provider: string) {
 
 function parseApiError(err: any, fallback: string): string {
   const detail = err?.response?.data?.detail
-  if (typeof detail === 'string') return slangifyAuthError(err, fallback)
+  if (typeof detail === 'string') return slangifyHttpError(err, fallback)
   if (Array.isArray(detail)) return detail[0]?.msg ?? fallback
   const error = err?.response?.data?.error
   if (typeof error === 'string') {

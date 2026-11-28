@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { User, Save, Loader2, Shield, RefreshCw, CheckCircle2, Smartphone, ExternalLink, Lock, Palette, Sun, Moon, MonitorSmartphone, Sparkles, CreditCard, Zap, AudioLines, Download, Upload } from 'lucide-react'
 import { useAuth } from '../store/auth'
 import api from '../lib/api'
+import { setSlangMode, slangMode } from '../lib/slang'
 import toast from 'react-hot-toast'
 import { useNavigate } from 'react-router-dom'
 import { isTauri, isCapacitor } from '../lib/platform'
@@ -51,6 +52,7 @@ export default function SettingsPage() {
   const [pwForm, setPwForm] = useState({ current: '', next: '', confirm: '' })
   const [pwSaving, setPwSaving] = useState(false)
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus>('idle')
+  const [slang, setSlang] = useState(slangMode())
   const [updateVersion, setUpdateVersion] = useState<string | null>(null)
 
   // AI preferences
@@ -558,6 +560,19 @@ export default function SettingsPage() {
             <input type="file" accept=".zip,.jsonl" className="hidden" onChange={importChats} />
           </label>
         </div>
+      </div>
+
+
+      {/* Playful wording */}
+      <div className="card">
+        <h2 className="font-semibold text-gray-100 mb-4">Playful wording</h2>
+        <p className="text-sm text-gray-500 mb-4">
+          Show slang-style error messages across the app.
+        </p>
+        <label className="flex items-center gap-3 text-sm text-gray-200">
+          <input type="checkbox" checked={slang} onChange={(e) => { setSlang(e.target.checked); setSlangMode(e.target.checked) }} />
+          Enable playful slang messages
+        </label>
       </div>
 
       {/* Account info */}
