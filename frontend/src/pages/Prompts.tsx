@@ -41,6 +41,8 @@ export default function PromptsPage() {
   const [vars, setVars] = useState<Record<string, string>>({})
   const [rendered, setRendered] = useState('')
 
+  const promptVars = Array.from(new Set((selected?.content.match(/\{\{(\w+)\}\}/g) || []).map((m) => m.slice(2, -2))))
+
   const load = async () => {
     setLoading(true)
     try {
@@ -216,17 +218,19 @@ export default function PromptsPage() {
                 onChange={(e) => setSelected({ ...selected, content: e.target.value })}
               />
 
-              <div className="flex flex-wrap gap-2">
-                {(Object.keys(selected.variables || {}) as string[]).map((key) => (
-                  <input
-                    key={key}
-                    className="input text-xs"
-                    placeholder={key}
-                    value={vars[key] || ''}
-                    onChange={(e) => setVars({ ...vars, [key]: e.target.value })}
-                  />
-                ))}
-              </div>
+              {promptVars.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {promptVars.map((key) => (
+                    <input
+                      key={key}
+                      className="input text-xs"
+                      placeholder={key}
+                      value={vars[key] || ''}
+                      onChange={(e) => setVars({ ...vars, [key]: e.target.value })}
+                    />
+                  ))}
+                </div>
+              )}
 
               <div className="flex gap-2">
                 <button onClick={usePrompt} className="btn-primary">Render</button>
