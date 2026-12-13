@@ -372,6 +372,14 @@ interface Release {
 
 const CHANGELOG: Release[] = [
   {
+    version: '15.37.1',
+    date: '2026-12-13',
+    summary: 'Repackaged the 15.37 release so Linux builds ship alongside macOS and Windows.',
+    changes: [
+      { type: 'fixed',    text: 'The Linux desktop build now includes the required PipeWire development headers, so the 15.37 line produces packages for Linux, macOS and Windows alike' },
+    ],
+  },
+  {
     version: '15.37.0',
     date: '2026-12-13',
     summary: 'The desktop app now runs entirely on its own — only model requests reach the network.',
