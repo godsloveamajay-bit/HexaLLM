@@ -89,16 +89,14 @@ jobs:
 
       - name: Build embedded backend sidecar
         shell: bash
-        env:
-          VENV: venv
         run: |
           cd backend
           python -m venv venv
-          if [ "$RUNNER_OS" = "Windows" ]; then VP="venv/Scripts"; else VP="venv/bin"; fi
-          "$VP/python" -m pip install --upgrade pip
-          "$VP/pip" install -r requirements-desktop.txt "pyinstaller>=6.11"
+          if [ "$RUNNER_OS" = "Windows" ]; then PYBIN="venv/Scripts/python.exe"; else PYBIN="venv/bin/python"; fi
+          "$PYBIN" -m pip install --upgrade pip
+          "$PYBIN" -m pip install -r requirements-desktop.txt "pyinstaller>=6.11"
           TRIPLE=$(rustc -vV | awk '/^host:/ {print $2}')
-          PY="$VP/python" bash build_sidecar.sh "$TRIPLE"
+          PY="$PYBIN" bash build_sidecar.sh "$TRIPLE"
 
       - name: Build Tauri app
         uses: tauri-apps/tauri-action@v0
