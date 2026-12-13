@@ -372,6 +372,322 @@ interface Release {
 
 const CHANGELOG: Release[] = [
   {
+    version: '15.37.0',
+    date: '2026-12-13',
+    summary: 'The desktop app now runs entirely on its own — only model requests reach the network.',
+    changes: [
+      { type: 'new',      text: 'The macOS, Windows and Linux apps bundle their own backend and launch it on start-up, so chats, uploads, plugins and settings are stored locally in your app-data folder instead of relying on the hosted site' },
+      { type: 'improved', text: 'The desktop app connects to that local backend automatically, so signing in and chatting no longer depend on ai.hexallm.co.uk being reachable — only the model host (Ollama, vLLM, or a remote API) needs to be up' },
+      { type: 'improved', text: 'Voice input works out of the box in the desktop build via a bundled on-device Whisper transcriber' },
+    ],
+  },
+  {
+    version: '15.36.0',
+    date: '2026-11-28',
+    summary: 'Prompt templates support fill-in variables.',
+    changes: [
+      { type: 'new',      text: 'Prompt templates now accept {{variables}} — fill them in before sending instead of editing the template each time' },
+    ],
+  },
+  {
+    version: '15.35.0',
+    date: '2026-11-28',
+    summary: 'The playful slang voice reaches more of the site.',
+    changes: [
+      { type: 'improved', text: 'The slang copy pass now covers more pages beyond auth and chat' },
+    ],
+  },
+  {
+    version: '15.34.0',
+    date: '2026-11-28',
+    summary: 'Install HexaLLM as an app from the browser.',
+    changes: [
+      { type: 'new',      text: 'A native-feeling PWA install prompt invites you to add HexaLLM to your home screen or desktop' },
+    ],
+  },
+  {
+    version: '15.33.0',
+    date: '2026-11-28',
+    summary: 'Slang-toned copy across sign-in, chat, settings and landing.',
+    changes: [
+      { type: 'improved', text: 'Auth, chat, settings and the landing page adopt the playful slang voice' },
+    ],
+  },
+  {
+    version: '15.32.0',
+    date: '2026-11-28',
+    summary: 'Opt-in playful slang error mode, site-wide.',
+    changes: [
+      { type: 'new',      text: 'A "playful slang" error mode can be toggled in Settings and applies across the whole app' },
+      { type: 'improved', text: 'Error wording gets a friendlier, in-character voice everywhere instead of just the auth screens' },
+    ],
+  },
+  {
+    version: '15.31.0',
+    date: '2026-11-28',
+    summary: 'Slang-styled sign-in errors.',
+    changes: [
+      { type: 'new',      text: 'Auth errors use custom slang lines like "Never heard of you." instead of generic messages' },
+    ],
+  },
+  {
+    version: '15.30.0',
+    date: '2026-11-28',
+    summary: 'A friendly offline fallback and a smarter service worker.',
+    changes: [
+      { type: 'improved', text: 'The app opens to a friendly offline page and precaches its assets via an injected service worker, so it still loads without a network' },
+    ],
+  },
+  {
+    version: '15.29.0',
+    date: '2026-11-19',
+    summary: 'A server-side video generation provider.',
+    changes: [
+      { type: 'new',      text: 'Video generation can use a server-side Pollinations provider (requires POLLINATIONS_API_KEY); Puter stays the keyless default' },
+    ],
+  },
+  {
+    version: '15.27.0',
+    date: '2026-11-19',
+    summary: 'Branch a conversation into alternate directions.',
+    changes: [
+      { type: 'new',      text: 'Track conversation branches so you can explore an alternate path from any message' },
+    ],
+  },
+  {
+    version: '15.26.1',
+    date: '2026-11-18',
+    summary: 'The desktop pet looks alive.',
+    changes: [
+      { type: 'improved', text: 'The pet overlays eyes follow your cursor and it reacts to hover with animations' },
+    ],
+  },
+  {
+    version: '15.26.0',
+    date: '2026-11-18',
+    summary: 'An interactive desktop pet overlay.',
+    changes: [
+      { type: 'new',      text: 'The floating desktop companion becomes interactive — hover reactions and cursor-following' },
+    ],
+  },
+  {
+    version: '15.25.1',
+    date: '2026-11-18',
+    summary: 'Version bump following the desktop agent release.',
+    changes: [
+      { type: 'improved', text: 'Version bump and stability updates for the desktop agent series' },
+    ],
+  },
+  {
+    version: '15.25.0',
+    date: '2026-11-18',
+    summary: 'The desktop agent can drive a browser.',
+    changes: [
+      { type: 'new',      text: 'Browser automation is exposed to the desktop agent — navigate, click and read pages' },
+    ],
+  },
+  {
+    version: '15.24.0',
+    date: '2026-11-18',
+    summary: 'The desktop agent can see your screen.',
+    changes: [
+      { type: 'new',      text: 'Screen capture and vision let the desktop agent watch the screen to guide computer-use tasks' },
+    ],
+  },
+  {
+    version: '15.23.0',
+    date: '2026-11-18',
+    summary: 'A Codex-style agent that can use your computer.',
+    changes: [
+      { type: 'new',      text: 'A desktop computer-use agent can act on your machine — files, shell, keyboard/mouse and connected devices — with your approval' },
+    ],
+  },
+  {
+    version: '15.22.0',
+    date: '2026-11-17',
+    summary: 'A floating desktop pet companion.',
+    changes: [
+      { type: 'new',      text: 'A Codex-style "pet" overlay shows the agent status while it works' },
+    ],
+  },
+  {
+    version: '15.21.0',
+    date: '2026-11-17',
+    summary: 'A dedicated Code workspace in the desktop app.',
+    changes: [
+      { type: 'new',      text: 'The desktop app gains a Code workspace for agent-driven coding tasks with file and shell access' },
+    ],
+  },
+  {
+    version: '15.20.0',
+    date: '2026-11-17',
+    summary: 'A remote terminal for connected CLI machines.',
+    changes: [
+      { type: 'new',      text: 'Open a remote terminal to a machine running the HexaLLM CLI daemon directly from the web UI' },
+    ],
+  },
+  {
+    version: '15.19.0',
+    date: '2026-11-17',
+    summary: 'A remote file browser for connected CLI machines.',
+    changes: [
+      { type: 'new',      text: 'Browse the files of a connected CLI machine from the web UI' },
+    ],
+  },
+  {
+    version: '15.18.0',
+    date: '2026-11-14',
+    summary: 'Accessibility labels and visible focus styles.',
+    changes: [
+      { type: 'improved', text: 'Added ARIA labels and clear focus styles across interactive controls' },
+    ],
+  },
+  {
+    version: '15.17.0',
+    date: '2026-11-14',
+    summary: 'Edit a sent message and regenerate.',
+    changes: [
+      { type: 'new',      text: 'Edit any message you sent and regenerate the reply from the edited version' },
+    ],
+  },
+  {
+    version: '15.16.0',
+    date: '2026-11-14',
+    summary: 'Skeleton loaders instead of blank flashes.',
+    changes: [
+      { type: 'improved', text: 'Knowledge, Bookmarks and Prompts show loading skeletons while data arrives' },
+    ],
+  },
+  {
+    version: '15.15.0',
+    date: '2026-11-14',
+    summary: 'Stronger sign-up and prompt-sending validation.',
+    changes: [
+      { type: 'improved', text: 'Stricter, clearer validation when creating an account and when sending a prompt' },
+    ],
+  },
+  {
+    version: '15.14.0',
+    date: '2026-11-14',
+    summary: 'Fork a conversation from any message.',
+    changes: [
+      { type: 'new',      text: 'Fork a chat from a given message to explore an alternate direction without losing the original' },
+    ],
+  },
+  {
+    version: '15.13.0',
+    date: '2026-11-14',
+    summary: 'Reprocess knowledge documents.',
+    changes: [
+      { type: 'new',      text: 'Reprocess an uploaded knowledge document after changing chunking or embedding settings' },
+    ],
+  },
+  {
+    version: '15.12.0',
+    date: '2026-11-14',
+    summary: 'Insert saved prompts into the composer.',
+    changes: [
+      { type: 'new',      text: 'Insert a saved prompt into the chat composer in one click' },
+    ],
+  },
+  {
+    version: '15.11.0',
+    date: '2026-11-14',
+    summary: 'A page for your bookmarked messages.',
+    changes: [
+      { type: 'new',      text: 'A Bookmarks page lists every message you have saved' },
+    ],
+  },
+  {
+    version: '15.10.0',
+    date: '2026-11-14',
+    summary: 'Bookmark individual messages.',
+    changes: [
+      { type: 'new',      text: 'Save individual chat messages as bookmarks' },
+    ],
+  },
+  {
+    version: '15.9.0',
+    date: '2026-11-14',
+    summary: 'Pin important chats.',
+    changes: [
+      { type: 'new',      text: 'Pin chats to the top of the sidebar' },
+    ],
+  },
+  {
+    version: '15.8.0',
+    date: '2026-11-14',
+    summary: 'Full-text search across your chats.',
+    changes: [
+      { type: 'new',      text: 'Search the full text of your conversations from the sidebar' },
+    ],
+  },
+  {
+    version: '15.7.0',
+    date: '2026-11-14',
+    summary: 'An offline status banner.',
+    changes: [
+      { type: 'new',      text: 'A banner shows when you are offline and the app is running from cache' },
+    ],
+  },
+  {
+    version: '15.6.0',
+    date: '2026-11-14',
+    summary: 'Manage plugin secrets from the UI.',
+    changes: [
+      { type: 'new',      text: 'Manage plugin secrets from Admin → Plugins, with encrypted storage and per-secret expiry' },
+    ],
+  },
+  {
+    version: '15.5.0',
+    date: '2026-11-14',
+    summary: 'A prompt library UI with version history.',
+    changes: [
+      { type: 'new',      text: 'Browse prompts, insert them and restore earlier versions from the prompt library UI' },
+    ],
+  },
+  {
+    version: '15.4.0',
+    date: '2026-11-14',
+    summary: 'Offline runtime caching for the PWA.',
+    changes: [
+      { type: 'improved', text: 'Runtime caching keeps pages and assets available when you go offline' },
+    ],
+  },
+  {
+    version: '15.3.0',
+    date: '2026-11-14',
+    summary: 'Retrieval-quality tools: reranking and a chunk inspector.',
+    changes: [
+      { type: 'new',      text: 'Reranking and a chunk inspector help you tune retrieval quality' },
+    ],
+  },
+  {
+    version: '15.2.0',
+    date: '2026-11-14',
+    summary: 'Version history for saved prompts.',
+    changes: [
+      { type: 'new',      text: 'Saved prompts keep a version history — restore any earlier revision' },
+    ],
+  },
+  {
+    version: '15.1.0',
+    date: '2026-11-14',
+    summary: 'A simpler, Gemini-inspired blue/black interface.',
+    changes: [
+      { type: 'improved', text: 'The whole UI is redesigned with a cleaner blue/black theme while keeping every feature' },
+    ],
+  },
+  {
+    version: '15.0.0',
+    date: '2026-11-11',
+    summary: 'First stable 15.x release with polished plugin errors.',
+    changes: [
+      { type: 'new',      text: 'Plugins now surface clear errors instead of failing silently' },
+      { type: 'improved', text: 'First stable 15.x release' },
+    ],
+  },
+  {
     version: '14.0.3',
     date: '2026-08-14',
     summary: 'CLI login link fixed, desktop + mobile builds refreshed.',
