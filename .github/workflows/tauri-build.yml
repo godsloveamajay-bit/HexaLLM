@@ -60,6 +60,7 @@ jobs:
             libssl-dev \
             libgtk-3-dev \
             libayatana-appindicator3-dev \
+            libpipewire-0.3-dev \
             librsvg2-dev \
             patchelf
 
