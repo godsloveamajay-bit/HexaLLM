@@ -372,13 +372,13 @@ interface Release {
 
 const CHANGELOG: Release[] = [
   {
-    version: '15.37.2',
+    version: '15.37.3',
     date: '2026-12-13',
     summary: 'Desktop packaging fixes so 15.37 ships for Linux, Windows and macOS.',
     changes: [
-      { type: 'fixed',    text: 'The Linux build now installs the required PipeWire development headers, so it compiles instead of failing on libpipewire/libspa' },
       { type: 'fixed',    text: 'Windows builds now name the embedded backend with its .exe suffix so Tauri can find and bundle it' },
       { type: 'fixed',    text: 'macOS builds enable the private-API feature needed for the transparent desktop pet window, so the Rust crate compiles again' },
+      { type: 'fixed',    text: 'Linux builds no longer link the PipeWire-based screen-capture backend, which required newer headers than Ubuntu 22.04 ships; screen capture is disabled there with a clear message' },
     ],
   },
   {
