@@ -64,10 +64,10 @@ export const native = {
     capture: () => invoke('screen_capture'),
   },
   backend: {
-    start: () => invoke('backend_start'),
-    stop: () => invoke('backend_stop'),
-    status: () => invoke('backend_status'),
-    health: (port: number) => invoke('backend_health', { port }),
+    start: () => invoke<number>('backend_start'),
+    stop: () => invoke<void>('backend_stop'),
+    status: () => invoke<BackendStatus>('backend_status'),
+    health: (port: number) => invoke<boolean>('backend_health', { port }),
   },
 }
 

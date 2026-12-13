@@ -1,0 +1,10 @@
+# Runtime dependencies for the bundled desktop backend sidecar.
+# Everything here is installed into the build venv before PyInstaller runs.
+# The GPU/training stack (torch, transformers, peft, datasets, accelerate,
+# bitsandbytes) is deliberately omitted — those imports are lazy and only used
+# by the training feature, which is not shipped in the desktop bundle.
+-r requirements-core.txt
+apscheduler>=3.10.4
+pypdf==5.1.0
+# Speech-to-text (CPU). Pulls ctranslate2, av (bundled ffmpeg), onnxruntime.
+faster-whisper==1.2.1

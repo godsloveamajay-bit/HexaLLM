@@ -217,6 +217,11 @@ app.add_middleware(
             settings.APP_URL,
             "http://localhost:3000", "http://localhost:5173", "http://localhost:8080",
             "https://dev.hexallm.co.uk",
+            # Desktop (Tauri) webview origins — the bundled app talks to its own
+            # loopback backend from these origins.
+            "tauri://localhost",
+            "http://tauri.localhost",
+            "https://tauri.localhost",
         ]
     ),
     allow_credentials=True,

@@ -28,7 +28,7 @@ jobs:
           - platform: windows-latest
             args: ''
           - platform: macos-latest
-            args: '--target universal-apple-darwin'
+            args: ''
 
     runs-on: ${{ matrix.platform }}
 
@@ -43,14 +43,7 @@ jobs:
           cache: 'npm'
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install Rust (macOS universal)
-        if: matrix.platform == 'macos-latest'
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: aarch64-apple-darwin,x86_64-apple-darwin
-
       - name: Install Rust
-        if: matrix.platform != 'macos-latest'
         uses: dtolnay/rust-toolchain@stable
 
       - name: Cache Rust build
@@ -89,11 +82,28 @@ jobs:
         working-directory: frontend
         run: npm ci
 
+      - name: Set up Python (backend sidecar)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Build embedded backend sidecar
+        shell: bash
+        env:
+          VENV: venv
+        run: |
+          cd backend
+          python -m venv venv
+          if [ "$RUNNER_OS" = "Windows" ]; then VP="venv/Scripts"; else VP="venv/bin"; fi
+          "$VP/python" -m pip install --upgrade pip
+          "$VP/pip" install -r requirements-desktop.txt "pyinstaller>=6.11"
+          TRIPLE=$(rustc -vV | awk '/^host:/ {print $2}')
+          PY="$VP/python" bash build_sidecar.sh "$TRIPLE"
+
       - name: Build Tauri app
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VITE_API_URL: ${{ secrets.VITE_API_URL || 'https://ai.hexallm.co.uk/api/v1' }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:

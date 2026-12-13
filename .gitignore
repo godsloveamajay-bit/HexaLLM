@@ -15,6 +15,10 @@ frontend/.env.local
 
 # Tauri build artefacts
 frontend/src-tauri/target/
+# Bundled backend sidecar (built by backend/build_sidecar.sh)
+frontend/src-tauri/binaries/
+backend/build/
+backend/dist/
 
 # Capacitor — ignore build output but track the projects (needed for CI)
 frontend/android/build/

@@ -24,6 +24,23 @@
 
 Available on the web, desktop (macOS · Windows · Linux), Android, and as an installable PWA.
 
+### Building the desktop app
+
+The desktop app ships its own backend: `backend/build_sidecar.sh` freezes the
+FastAPI server into a `hexallm-backend` sidecar that Tauri bundles and launches
+on a loopback port. Data (SQLite, uploads, plugins) lives in the per-user app
+data directory, so the app works without the hosted site — only model inference
+reaches out to your configured host (Ollama / vLLM / API).
+
+```bash
+cd backend
+python -m venv venv
+venv/bin/pip install -r requirements-desktop.txt "pyinstaller>=6.11"
+./build_sidecar.sh                 # writes frontend/src-tauri/binaries/hexallm-backend-<triple>
+cd ../frontend
+npm ci && npm run tauri:build
+```
+
 ## HexaLLM CLI
 
 **HexaLLM** (`hexallm`) is an AI coding assistant for your terminal — like Claude Code or Codex, but running entirely on your own local models via [Ollama](https://ollama.com) or a HexaLLM instance.

@@ -1,6 +1,6 @@
 [package]
 name = "hexallm-ai"
-version = "14.0.5"
+version = "15.37.0"
 description = "HexaLLM — local AI hub"
 authors = ["HexaLLM"]
 license = "MIT"

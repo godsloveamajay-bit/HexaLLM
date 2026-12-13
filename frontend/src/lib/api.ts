@@ -1,15 +1,27 @@
 import axios from 'axios'
 import { slangifyHttpError, slangMode } from './slang'
 
-// In Tauri production builds set VITE_API_URL to your hosted backend, e.g.:
-//   VITE_API_URL=https://api.yourserver.com/api/v1
-// In web dev the Vite proxy rewrites /api → localhost:8000, so no env var is needed.
-export const baseURL = import.meta.env.VITE_API_URL || '/api/v1'
+// In Tauri production builds the bundled backend is started on a loopback port
+// and `setApiBaseURL` points requests at it at runtime (see lib/backend.ts).
+// On the web, set VITE_API_URL to a hosted backend, or rely on the Vite proxy
+// which rewrites /api → localhost:8000.
+export let baseURL = import.meta.env.VITE_API_URL || '/api/v1'
 
 export const api = axios.create({
   baseURL,
   headers: { 'Content-Type': 'application/json' },
 })
+
+/**
+ * Point all requests (axios and the many `fetch(`${baseURL}…`)` call sites)
+ * at a runtime-discovered base URL — used by the desktop app to talk to its
+ * embedded loopback backend. `baseURL` is a live ES module binding, so existing
+ * importers pick up the new value automatically.
+ */
+export function setApiBaseURL(url: string) {
+  baseURL = url.replace(/\/+$/, '')
+  api.defaults.baseURL = baseURL
+}
 
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token')
