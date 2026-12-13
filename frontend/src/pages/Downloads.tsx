@@ -372,11 +372,13 @@ interface Release {
 
 const CHANGELOG: Release[] = [
   {
-    version: '15.37.1',
+    version: '15.37.2',
     date: '2026-12-13',
-    summary: 'Repackaged the 15.37 release so Linux builds ship alongside macOS and Windows.',
+    summary: 'Desktop packaging fixes so 15.37 ships for Linux, Windows and macOS.',
     changes: [
-      { type: 'fixed',    text: 'The Linux desktop build now includes the required PipeWire development headers, so the 15.37 line produces packages for Linux, macOS and Windows alike' },
+      { type: 'fixed',    text: 'The Linux build now installs the required PipeWire development headers, so it compiles instead of failing on libpipewire/libspa' },
+      { type: 'fixed',    text: 'Windows builds now name the embedded backend with its .exe suffix so Tauri can find and bundle it' },
+      { type: 'fixed',    text: 'macOS builds enable the private-API feature needed for the transparent desktop pet window, so the Rust crate compiles again' },
     ],
   },
   {

@@ -39,9 +39,9 @@ TRIPLE="${TARGET_TRIPLE:-$(rustc -vV | awk '/^host:/ {print $2}')}"
 DEST="../frontend/src-tauri/binaries"
 mkdir -p "$DEST"
 BIN="dist/hexallm-backend"
-if [ -f "$BIN.exe" ]; then BIN="$BIN.exe"; fi
+EXT=""
+if [ -f "$BIN.exe" ]; then EXT=".exe"; fi
 
-OUT="$DEST/hexallm-backend-$TRIPLE"
-if [ -f "$BIN.exe" ]; then OUT="$OUT.exe"; fi
-cp "$BIN" "$OUT"
+OUT="$DEST/hexallm-backend-$TRIPLE$EXT"
+cp "$BIN$EXT" "$OUT"
 echo ">> sidecar written to $OUT ($(du -h "$OUT" | cut -f1))"
