@@ -84,8 +84,14 @@ export const useAuth = create<AuthState>((set) => ({
       const { data } = await api.get('/auth/me')
       localStorage.setItem('user', JSON.stringify(data))
       set({ user: data })
-    } catch {
-      set({ user: null, token: null })
+    } catch (error: any) {
+      const status = error?.response?.status
+      if (status === 401 || status === 403) {
+        localStorage.removeItem('token')
+        localStorage.removeItem('user')
+        set({ user: null, token: null })
+      }
+      // Keep existing session on transient/network errors.
     }
   },
 }))

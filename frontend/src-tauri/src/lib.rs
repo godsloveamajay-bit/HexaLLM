@@ -43,6 +43,14 @@ pub fn run() {
             commands::browser::browser_navigate,
             commands::browser::browser_execute_actions,
             commands::browser::browser_get_content,
+            // Input/screen commands
+            commands::input::input_type_text,
+            commands::input::input_key,
+            commands::input::mouse_move,
+            commands::input::mouse_click,
+            commands::input::mouse_scroll,
+            commands::input::devices_list,
+            commands::screen::screen_capture,
             // Backend commands
             commands::backend::backend_start,
             commands::backend::backend_stop,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
-import { Bot, User, Sparkle, Loader2, AlertCircle } from 'lucide-react'
+import { Bot, User, Sparkles, Loader2, AlertCircle } from 'lucide-react'
 import Markdown from '../components/ui/Markdown'
 import { baseURL } from '../lib/api'
 
@@ -33,7 +33,7 @@ export default function SharePage() {
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100">
       <header className="border-b border-gray-800 px-6 py-4 flex items-center gap-3">
-        <Sparkle className="w-5 h-5 text-primary-400 fill-primary-400" />
+        <Sparkles className="w-5 h-5 text-primary-400 fill-primary-400" />
         <span className="font-semibold text-gray-100">HexaLLM</span>
         <span className="text-gray-600 text-sm ml-2">Shared conversation</span>
         <Link to="/login" className="ml-auto text-sm text-primary-400 hover:text-primary-300">
@@ -71,7 +71,7 @@ export default function SharePage() {
                     </div>
                   ) : (
                     <div className="w-8 h-8 flex items-center justify-center flex-shrink-0">
-                      <Sparkle className="w-6 h-6 text-primary-500 fill-primary-500" />
+                      <Sparkles className="w-6 h-6 text-primary-500 fill-primary-500" />
                     </div>
                   )}
 

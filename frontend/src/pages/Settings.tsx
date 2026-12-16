@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
-import { User, Save, Loader2, Shield, RefreshCw, CheckCircle2, Smartphone, ExternalLink, Lock, Palette, Sun, Moon, MonitorSmartphone, Sparkles, CreditCard, Zap, AudioLines, Download, Upload } from 'lucide-react'
+import { User, Save, Loader2, Shield, RefreshCw, CheckCircle2, Smartphone, ExternalLink, Lock, Palette, Sun, Moon, MonitorSmartphone, Sparkles, CreditCard, Zap, AudioLines, Download, Upload, Globe } from 'lucide-react'
 import { useAuth } from '../store/auth'
-import api from '../lib/api'
+import api, { baseURL } from '../lib/api'
 import { setSlangMode, slangMode } from '../lib/slang'
 import toast from 'react-hot-toast'
 import { useNavigate } from 'react-router-dom'
@@ -37,7 +37,7 @@ const THEME_OPTIONS: { value: Theme; label: string; icon: typeof Sun; hint: stri
   { value: 'auto', label: 'System', icon: MonitorSmartphone, hint: 'Follow OS' },
 ]
 
-type UpdateStatus = 'idle' | 'checking' | 'found' | 'none'
+type UpdateStatus = 'idle' | 'checking' | 'found' | 'none' | 'error'
 
 export default function SettingsPage() {
   const { user, fetchMe } = useAuth()
@@ -101,7 +101,7 @@ export default function SettingsPage() {
       a.href = url
       a.download = 'hexallm_chats.zip'
       a.click()
-      URL.revokeObjectURL(url)
+      setTimeout(() => URL.revokeObjectURL(url), 0)
       toast.success('Chats exported')
     } catch {
       toast.error('Export failed')
@@ -114,7 +114,7 @@ export default function SettingsPage() {
     const fd = new FormData()
     fd.append('file', file)
     try {
-      const { data } = await api.post('/export-import/import', fd, { headers: { 'Content-Type': 'multipart/form-data' } })
+      const { data } = await api.post('/export-import/import', fd)
       toast.success(`Imported ${data.imported_sessions} sessions (${data.skipped_sessions} skipped)`)
     } catch {
       toast.error('Import failed')
@@ -147,24 +147,26 @@ export default function SettingsPage() {
 
     // ── Desktop (Tauri) ───────────────────────────────────────────────────
     setUpdateStatus('checking')
+    setUpdateVersion(null)
     try {
       const { check } = await import('@tauri-apps/plugin-updater')
       const { relaunch } = await import('@tauri-apps/plugin-process')
       const update = await check()
       if (!update) {
         setUpdateStatus('none')
+        toast.success('You are on the latest version', { id: 'manual-update' })
         return
       }
       setUpdateStatus('found')
       setUpdateVersion(update.version)
       toast.loading(`Downloading ${update.version}…`, { id: 'manual-update', duration: Infinity })
       await update.downloadAndInstall()
-      toast.success('Update ready — restarting in 3 s', { id: 'manual-update', duration: 3000 })
-      setTimeout(() => relaunch(), 3000)
-    } catch {
-      // Any error (unreachable server, missing platform in manifest, bad sig)
-      // just means we can't determine update status — show "up to date"
-      setUpdateStatus('none')
+      toast.success('Update ready — restarting…', { id: 'manual-update', duration: 3000 })
+      setTimeout(() => { void relaunch() }, 3000)
+    } catch (err: any) {
+      const msg = typeof err?.message === 'string' && err.message ? err.message : 'Update check failed'
+      setUpdateStatus('error')
+      toast.error(msg, { id: 'manual-update' })
     }
   }
 
@@ -456,6 +458,27 @@ export default function SettingsPage() {
         </form>
       </div>
 
+      {/* Connection */}
+      <div className="card mb-5">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-8 h-8 rounded-lg bg-primary-600/20 flex items-center justify-center">
+            <Globe className="w-4 h-4 text-primary-400" />
+          </div>
+          <h2 className="font-semibold text-gray-100">Connection</h2>
+        </div>
+        <dl className="space-y-3">
+          <div className="flex items-center justify-between py-1 border-b border-gray-800">
+            <dt className="text-sm text-gray-500">API endpoint</dt>
+            <dd className="text-sm text-gray-200 font-mono break-all text-right">{baseURL}</dd>
+          </div>
+          <div className="flex items-center justify-between py-1">
+            <dt className="text-sm text-gray-500">Desktop backend</dt>
+            <dd className="text-sm text-gray-200">{isTauri() ? 'Built-in local backend' : 'Server / web backend'}</dd>
+          </div>
+        </dl>
+        <p className="text-xs text-gray-500 mt-3">Video generation needs a server <span className="font-mono">JSON2VIDEO_API_KEY</span>. If a feature says “not configured”, the server admin must set its API key.</p>
+      </div>
+
       {/* Updates */}
       <div className="card mb-5">
         <div className="flex items-center gap-3 mb-4">
@@ -493,7 +516,10 @@ export default function SettingsPage() {
                   Installing {updateVersion}…
                 </div>
               )}
-{updateStatus === 'idle' && (
+              {updateStatus === 'error' && (
+                <p className="text-red-400">Couldn't check for updates. Try again.</p>
+              )}
+              {updateStatus === 'idle' && (
                 <p className="text-gray-500">Check if a newer version is available</p>
               )}
               {updateStatus === 'checking' && (

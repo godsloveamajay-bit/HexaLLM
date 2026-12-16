@@ -38,6 +38,10 @@ services:
       - APP_URL=${APP_URL:-http://localhost}
       - DEBUG=${DEBUG:-false}
       - STABILITY_API_KEY=${STABILITY_API_KEY:-}
+      - JSON2VIDEO_API_KEY=${JSON2VIDEO_API_KEY:-}
+      - TAVILY_API_KEY=${TAVILY_API_KEY:-}
+      - VLLM_BASE_URL=${VLLM_BASE_URL:-}
+      - MCP_ENABLE_DANGEROUS_TOOLS=${MCP_ENABLE_DANGEROUS_TOOLS:-false}
       - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
       - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
       - MICROSOFT_CLIENT_ID=${MICROSOFT_CLIENT_ID:-}
@@ -91,6 +95,10 @@ services:
       - SECRET_KEY=${SECRET_KEY:?SECRET_KEY is required}
       - APP_URL=${APP_URL:-http://localhost}
       - STABILITY_API_KEY=${STABILITY_API_KEY:-}
+      - JSON2VIDEO_API_KEY=${JSON2VIDEO_API_KEY:-}
+      - TAVILY_API_KEY=${TAVILY_API_KEY:-}
+      - VLLM_BASE_URL=${VLLM_BASE_URL:-}
+      - MCP_ENABLE_DANGEROUS_TOOLS=${MCP_ENABLE_DANGEROUS_TOOLS:-false}
       - PAYPAL_CLIENT_ID=${PAYPAL_CLIENT_ID:-}
       - PAYPAL_CLIENT_SECRET=${PAYPAL_CLIENT_SECRET:-}
       - PAYPAL_WEBHOOK_ID=${PAYPAL_WEBHOOK_ID:-}
@@ -113,30 +121,18 @@ services:
     build:
       context: ./frontend
       dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api/v1}
     depends_on:
       - backend
+    ports:
+      - "80:80"
     healthcheck:
       test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
       interval: 15s
       timeout: 5s
       retries: 5
       start_period: 15s
-    restart: unless-stopped
-
-  # nginx reverse proxy (production: terminates TLS, rate limits, WS proxy)
-  # For dev, you can hit frontend:80 directly or add a ports mapping here.
-  nginx:
-    image: nginx:alpine
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - ./nginx.prod.conf:/etc/nginx/nginx.conf:ro
-      - ./data/certbot:/var/www/certbot:ro
-      - /etc/letsencrypt:/etc/letsencrypt:ro
-    depends_on:
-      - frontend
-      - backend
     restart: unless-stopped
 
   db:

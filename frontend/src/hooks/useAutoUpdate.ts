@@ -7,6 +7,7 @@ export function useAutoUpdate() {
     if (!isTauri()) return
 
     let cancelled = false
+    let timer: ReturnType<typeof setTimeout> | null = null
     ;(async () => {
       try {
         const { check } = await import('@tauri-apps/plugin-updater')
@@ -19,13 +20,13 @@ export function useAutoUpdate() {
         await update.downloadAndInstall()
         if (cancelled) return
 
-        toast.success('Update ready — restarting in 3 s', { id: 'auto-update', duration: 3000 })
-        setTimeout(() => relaunch(), 3000)
+        toast.success('Update ready — restarting…', { id: 'auto-update', duration: 3000 })
+        timer = setTimeout(() => { void relaunch() }, 3000)
       } catch {
-        // Silently ignore — updater errors must not disturb normal usage
+        toast.dismiss('auto-update')
       }
     })()
 
-    return () => { cancelled = true }
+    return () => { cancelled = true; if (timer) clearTimeout(timer) }
   }, [])
 }

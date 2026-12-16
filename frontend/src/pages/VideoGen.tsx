@@ -110,9 +110,11 @@ export default function VideoGenPage() {
       const res = await fetch(url)
       const blob = await res.blob()
       const a = document.createElement('a')
-      a.href = URL.createObjectURL(blob)
+      const href = URL.createObjectURL(blob)
+      a.href = href
       a.download = `hexallm-${prompt.slice(0, 40).replace(/\s+/g, '-')}.mp4`
       a.click()
+      setTimeout(() => URL.revokeObjectURL(href), 0)
     } catch {
       toast.error('Download failed')
     }

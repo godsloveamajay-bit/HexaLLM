@@ -6,7 +6,7 @@ services:
   backend:
     environment:
       - SECRET_KEY=${SECRET_KEY:?set SECRET_KEY in /home/hexallm/HexaLLM/.env}
-      - APP_URL=https://ai.hexallm.co.uk
+      - APP_URL=${APP_URL:-https://ai.hexallm.co.uk}
 
   frontend:
     ports:

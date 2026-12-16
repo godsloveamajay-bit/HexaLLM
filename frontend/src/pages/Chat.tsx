@@ -4,7 +4,7 @@ import {GitBranch, Command,
   FileText, Sparkles, Zap, Scale, Brain, Settings2, User,
   Pencil, X, Paperclip, BookMarked, Clipboard, ClipboardCheck,
   Mic, MicOff, Square, Download, RotateCcw, AudioLines, Volume2, Pause,
-  ChevronRight, Wrench, Lock, Sparkle, SlidersHorizontal, Globe, Sigma,
+  ChevronRight, Wrench, Lock, SlidersHorizontal, Globe, Sigma,
   Sliders, Shuffle,
 } from 'lucide-react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -656,17 +656,20 @@ export default function ChatPage() {
   const loadHubModels = async () => {
     try {
       const { data } = await api.get('/models')
-      setHubModels((data || []).map((m: any) => ({ slug: m.slug, name: m.name })))
+      setHubModels((data || []).filter((m: any) => m?.is_public !== false).map((m: any) => ({ slug: m.slug, name: m.name })))
     } catch {}
+    if (!user) { setPluginModels([]); return }
     try {
       const { data } = await api.get('/plugins/models')
       setPluginModels((data?.models || []).map((m: any) => ({ id: m.id, name: m.name })))
     } catch {}
   }
   const loadTemplates = async () => {
+    if (!user) { setTemplates([]); return }
     try { const { data } = await api.get('/templates'); setTemplates(data) } catch {}
   }
   const loadOllamaModels = async () => {
+    if (!user) { setOllamaModels([]); return }
     try { const { data } = await api.get('/models/ollama/list'); setOllamaModels((data.models || []).map((m: any) => m.name)) } catch {}
   }
   // Re-fetch raw models when access level changes
@@ -804,7 +807,7 @@ export default function ChatPage() {
     const lastUserText = [...userMessages].reverse().find((m) => m.role === 'user')?.content || ''
     if (isTauri()) pet.status('working', lastUserText.slice(0, 80))
     let imageResultB64: string | null = null
-    if (!attachment && lastUserText.trim()) {
+    if (user && !attachment && lastUserText.trim()) {
       try {
         const { data } = await api.post('/chat/image-intent', { text: lastUserText })
         if (data?.prompt) {
@@ -1851,7 +1854,7 @@ export default function ChatPage() {
       {/* Guest trial banner */}
       {isGuest && (
         <div className="px-4 py-2 border-b border-gray-800 bg-gray-900 flex items-center gap-2 flex-wrap text-xs">
-          <Sparkle className="w-3.5 h-3.5 text-primary-400 flex-shrink-0" />
+          <Sparkles className="w-3.5 h-3.5 text-primary-400 flex-shrink-0" />
           <span className="text-gray-300">
             You're chatting as a guest.{' '}
             {guestRemaining != null

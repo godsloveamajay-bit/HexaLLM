@@ -166,7 +166,7 @@ export default function CodePage() {
     const log = (line: string) => setComputerLog((t) => t + line + '\n')
     const model = 'qwen2.5:7b'
     const system = `You are a computer-use agent. Use tools to complete the task. Reply ONLY with JSON: {"thought":"...", "tool":"tool_name", "input":"..."} or {"thought":"...", "tool":"done", "input":"final answer"}. Tools: type_text, press_key, move_mouse, click, scroll, run_command, read_file, write_file, list_files, devices, screen_capture, browser_open, browser_navigate, browser_click, browser_type, browser_content, browser_close. screen_capture returns a screenshot image; browser tools control an embedded browser.`
-    const messages: { role: string; content: string }[] = [{ role: 'user', content: computerTask }]
+    const messages: { role: string; content: string }[] = [{ role: 'system', content: system }, { role: 'user', content: computerTask }]
     try {
       for (let step = 0; step < 6; step++) {
         log(`Step ${step + 1}: thinking…`)
@@ -175,6 +175,7 @@ export default function CodePage() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ model, messages, stream: false, options: { temperature: 0.2 } }),
         })
+        if (!res.ok) throw new Error(`Ollama error ${res.status}`)
         const data = await res.json()
         const raw = data?.message?.content || ''
         const obj = extractJson(raw)
@@ -185,7 +186,7 @@ export default function CodePage() {
         log(`Tool ${obj.tool}: ${String(output).slice(0, 500)}`)
         messages.push({ role: 'assistant', content: raw })
         if (obj.tool === 'screen_capture' && String(output).startsWith('data:image')) {
-          messages.push({ role: 'user', content: 'Here is the current screenshot.', images: [String(output).split(',', 1)[1] || ''] } as any)
+          messages.push({ role: 'user', content: 'Here is the current screenshot.', images: [String(output).slice(String(output).indexOf(',') + 1) || ''] } as any)
         } else {
           messages.push({ role: 'user', content: `Tool result: ${String(output).slice(0, 2000)}` })
         }

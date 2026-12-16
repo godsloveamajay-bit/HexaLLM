@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { Sparkle, ArrowLeft } from 'lucide-react'
+import { Sparkles, ArrowLeft } from 'lucide-react'
 
 export default function PrivacyPolicyPage() {
   return (
@@ -8,7 +8,7 @@ export default function PrivacyPolicyPage() {
         {/* Header */}
         <div className="flex items-center gap-3 mb-10">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-primary-500 to-secondary-500 flex items-center justify-center">
-            <Sparkle className="w-5 h-5 text-white fill-white" />
+            <Sparkles className="w-5 h-5 text-white fill-white" />
           </div>
           <span className="font-bold text-lg text-gray-100">HexaLLM</span>
         </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
-import { Sparkle, Loader2, AlertCircle, User, Globe, MessageSquare, Cpu, Shield } from 'lucide-react'
+import { Sparkles, Loader2, AlertCircle, User, Globe, MessageSquare, Cpu, Shield } from 'lucide-react'
 import { baseURL } from '../lib/api'
 import { useAuth } from '../store/auth'
 import { prettyModel } from '../lib/models'
@@ -40,7 +40,7 @@ export default function SharedModelPage() {
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100">
       <header className="border-b border-gray-800 px-6 py-4 flex items-center gap-3">
-        <Sparkle className="w-5 h-5 text-primary-400 fill-primary-400" />
+        <Sparkles className="w-5 h-5 text-primary-400 fill-primary-400" />
         <span className="font-semibold text-gray-100">HexaLLM</span>
         <span className="text-gray-600 text-sm ml-2">Model Hub</span>
         <Link to="/login" className="ml-auto text-sm text-primary-400 hover:text-primary-300">

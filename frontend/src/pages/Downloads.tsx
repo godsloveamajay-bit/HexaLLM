@@ -372,6 +372,17 @@ interface Release {
 
 const CHANGELOG: Release[] = [
   {
+    version: '15.38.1',
+    date: '2026-12-16',
+    summary: 'Bug fixes for video generation, desktop updates, and app configuration.',
+    changes: [
+      { type: 'fixed',    text: 'Video generation now validates json2video responses, surfaces API/key errors clearly, and times out cleanly instead of hanging' },
+      { type: 'fixed',    text: 'Desktop Updates shows real checking/found/installed/error status (no silent “up to date” on failure) and shows the active API connection' },
+      { type: 'fixed',    text: 'Chat/settings fixes: ZIP export downloads correctly, guest mode avoids auth-only calls, and broken icon imports no longer crash pages' },
+      { type: 'improved', text: 'Self-host/web config defaults to same-origin /api/v1 and compose/env templates include JSON2VIDEO_API_KEY and related server settings' },
+    ],
+  },
+  {
     version: '15.38.0',
     date: '2026-12-16',
     summary: 'Video generation moved to json2video, and the desktop updater now surfaces updates properly.',

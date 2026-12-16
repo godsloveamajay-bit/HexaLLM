@@ -28,14 +28,16 @@ def list_models(
     search: Optional[str] = None,
     tag: Optional[str] = None,
     db: Session = Depends(get_db),
-    current_user: Optional[User] = Depends(get_current_user),
+    current_user: Optional[User] = Depends(get_optional_user),
 ):
-    if current_user.is_admin:
+    if current_user and current_user.is_admin:
         q = db.query(AIModel)
-    else:
+    elif current_user:
         q = db.query(AIModel).filter(
             (AIModel.is_public) | (AIModel.owner_id == current_user.id)
         )
+    else:
+        q = db.query(AIModel).filter(AIModel.is_public == True)  # noqa: E712
     if search:
         q = q.filter(AIModel.name.ilike(f"%{search}%"))
     models = q.order_by(AIModel.downloads.desc()).all()
