@@ -154,11 +154,31 @@ jobs:
           done
 
           # ── macOS: tauri-action keeps the .app.tar.gz — just sign it ─────
-          for f in frontend/src-tauri/target/*/release/bundle/macos/*.app.tar.gz; do
+          for f in frontend/src-tauri/target/release/bundle/macos/*.app.tar.gz frontend/src-tauri/target/*/release/bundle/macos/*.app.tar.gz; do
             [ -f "$f" ] || continue
             TARNAME="$(basename "$f" | tr ' ' '.')"
             cp "$f" "$WORKDIR/$TARNAME"
             sign_upload "$TARNAME"
+                # Also publish a stable arch-named copy for the updater manifest.
+            ARCH_NAME=$(basename "$f" | sed -n 's/^HexaLLM_\(.*\)\.app\.tar\.gz$/\1/p')
+            if [ -z "$ARCH_NAME" ]; then
+              case "$(uname -m)" in
+                arm64|aarch64) ARCH_NAME="aarch64" ;;
+                x86_64) ARCH_NAME="x64" ;;
+              esac
+            fi
+            case "$ARCH_NAME" in
+              aarch64|x64|universal) ARCH_COPY="HexaLLM_${ARCH_NAME}.app.tar.gz" ;;
+              *) ARCH_COPY="" ;;
+            esac
+            if [ -n "$ARCH_COPY" ] && [ "$TARNAME" != "$ARCH_COPY" ]; then
+              cp "$WORKDIR/$TARNAME" "$WORKDIR/$ARCH_COPY"
+              # sign the arch-named copy (produces matching .sig)
+              (cd frontend && "$TAURI_BIN" signer sign -k "$TAURI_SIGNING_PRIVATE_KEY" "$WORKDIR/$ARCH_COPY") </dev/null || true
+              [ -f "$WORKDIR/$ARCH_COPY.sig" ] || { [ -f "$WORKDIR/$TARNAME.sig" ] && cp "$WORKDIR/$TARNAME.sig" "$WORKDIR/$ARCH_COPY.sig"; }
+              gh release upload "$TAG" "$WORKDIR/$ARCH_COPY" --clobber --repo "$REPO" && echo "Uploaded: $ARCH_COPY"
+              [ -f "$WORKDIR/$ARCH_COPY.sig" ] && gh release upload "$TAG" "$WORKDIR/$ARCH_COPY.sig" --clobber --repo "$REPO" && echo "Uploaded: ${ARCH_COPY}.sig"
+            fi
           done
 
           # ── Windows: zip the NSIS exe and sign ───────────────────────────
@@ -442,10 +462,20 @@ jobs:
           sig, url = sig_url("*.nsis.zip.sig")
           if not sig: sig, url = sig_url("*.msi.zip.sig")
           if sig and url: data["platforms"]["windows-x86_64"] = {"signature": sig, "url": url}
-          sig, url = sig_url("*.app.tar.gz.sig")
+          # Prefer the stable arch-named macOS bundle we publish; fall back to any .app.tar.gz.
+          sig, url = sig_url("HexaLLM_aarch64.app.tar.gz.sig")
+          if not sig:
+              sig, url = sig_url("*aarch64*.app.tar.gz.sig")
+          if not sig:
+              sig, url = sig_url("*.app.tar.gz.sig")
           if sig and url:
-              data["platforms"]["darwin-x86_64"]  = {"signature": sig, "url": url}
               data["platforms"]["darwin-aarch64"] = {"signature": sig, "url": url}
+                  # Only advertise darwin-x86_64 when the bundle is actually x64 (universal/x64 name).
+              if "x64" in os.path.basename(url).lower() or "universal" in os.path.basename(url).lower():
+                  data["platforms"]["darwin-x86_64"] = {"signature": sig, "url": url}
+          # Also expose a macos-aarch64 alias for older clients.
+          if "darwin-aarch64" in data["platforms"] and "macos-aarch64" not in data["platforms"]:
+              data["platforms"]["macos-aarch64"] = data["platforms"]["darwin-aarch64"]
           print(json.dumps(data, indent=2))
           open("/tmp/latest.json", "w").write(json.dumps(data, indent=2))
           PYEOF

@@ -3,7 +3,7 @@ from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     APP_NAME: str = "HexaLLM AI Platform"
-    VERSION: str = "15.37.3"
+    VERSION: str = "15.38.0"
     DEBUG: bool = False
 
     DATABASE_URL: str = "sqlite:///./hexallm.db"
@@ -82,8 +82,8 @@ class Settings(BaseSettings):
     # discovery is off unless explicitly turned on.
     PLUGINS_ENABLED: bool = True
     PLUGINS_DIR: str = "./plugins"
-    # Optional Pollinations secret key for server-side video generation.
-    POLLINATIONS_API_KEY: str = ""
+    # Optional json2video API key for server-side video generation.
+    JSON2VIDEO_API_KEY: str = ""
     # Optional remote plugin marketplace. Comma-separated JSON source URLs.
     PLUGIN_MARKETPLACE_URLS: str = ""
     # Optional Ed25519 public key (PEM) used to verify plugin archives and

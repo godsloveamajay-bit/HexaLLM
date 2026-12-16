@@ -10,16 +10,6 @@ interface GeneratedVideo {
   enhancedPrompt?: string
 }
 
-// Free, user-pays video models served through Puter.js (no API keys needed).
-const PUTER_VIDEO_MODELS: { id: string; name: string }[] = [
-  { id: 'sora-2', name: 'Sora 2' },
-  { id: 'sora-2-pro', name: 'Sora 2 Pro' },
-  { id: 'google/veo-3.1', name: 'Veo 3.1' },
-  { id: 'google/veo-3.1-fast', name: 'Veo 3.1 Fast' },
-  { id: 'google/veo-3.1-lite', name: 'Veo 3.1 Lite' },
-  { id: 'kwaivgi/kling-2.1-master', name: 'Kling 2.1 Master' },
-]
-
 const DURATIONS = [
   { value: 4, label: '4 seconds' },
   { value: 8, label: '8 seconds' },
@@ -45,7 +35,7 @@ const STYLE_PRESETS = [
 
 export default function VideoGenPage() {
   const [prompt, setPrompt] = useState('')
-  const [model, setModel] = useState('sora-2')
+  const [model, setModel] = useState('json2video')
   const [serverModels, setServerModels] = useState<{ id: string; name: string; available: boolean }[]>([])
   const [seconds, setSeconds] = useState(8)
   const [size, setSize] = useState('1280x720')
@@ -56,7 +46,7 @@ export default function VideoGenPage() {
   const [history, setHistory] = useState<GeneratedVideo[]>([])
 
   useEffect(() => {
-    api.get('/video/models').then(({ data }) => setServerModels((data?.pollinations || []).filter((m: any) => m.available))).catch(() => {})
+    api.get('/video/models').then(({ data }) => setServerModels((data?.json2video || []).filter((m: any) => m.available))).catch(() => {})
   }, [])
 
   const applyPreset = (prefix: string) => {
@@ -78,27 +68,14 @@ export default function VideoGenPage() {
         enhanced = finalPrompt
       }
 
-      let url = ''
-      if (model.startsWith('pollinations-')) {
-        const { data } = await api.post('/video/generate', {
-          prompt: finalPrompt,
-          model,
-          seconds,
-          size,
-        })
-        if (!data?.url) throw new Error('no video returned')
-        url = data.url
-      } else {
-        const { puter } = await import('@heyputer/puter.js')
-        const videoEl = await puter.ai.txt2vid({
-          prompt: finalPrompt,
-          model,
-          seconds,
-          size,
-        })
-        if (!videoEl?.src) throw new Error('no video returned')
-        url = videoEl.src
-      }
+      const { data } = await api.post('/video/generate', {
+        prompt: finalPrompt,
+        model,
+        seconds,
+        size,
+      })
+      if (!data?.url) throw new Error('no video returned')
+      const url = data.url
 
       setEnhancing(false)
       const vid: GeneratedVideo = {
@@ -108,8 +85,9 @@ export default function VideoGenPage() {
       }
       setCurrent(vid)
       setHistory((h) => [vid, ...h].slice(0, 8))
-    } catch {
-      toast.error('Video generation failed — sign in to Puter when prompted and try again')
+    } catch (err: any) {
+      const detail = err?.response?.data?.detail
+      toast.error(typeof detail === 'string' ? detail : 'Video generation failed')
     } finally {
       setGenerating(false)
       setEnhancing(false)
@@ -144,15 +122,14 @@ export default function VideoGenPage() {
     <div className="p-4 sm:p-6 max-w-5xl mx-auto">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-100">Video cooking</h1>
-        <p className="text-gray-400 mt-1">Create AI video clips with Puter — free, no API key</p>
+        <p className="text-gray-400 mt-1">Create short videos from a prompt via json2video</p>
       </div>
 
       <div className="card mb-6">
         <form onSubmit={generate} className="space-y-4">
           <p className="text-xs text-gray-500 flex items-center gap-1.5">
             <Clapperboard className="w-3.5 h-3.5 text-primary-400" />
-            Runs in your browser via Puter. You may be asked to sign in to Puter on first use; each user pays for their
-            own generations.
+            Rendered server-side with json2video. Set <code className="text-gray-400">JSON2VIDEO_API_KEY</code> on the server to enable.
           </p>
 
           <div>
@@ -187,16 +164,9 @@ export default function VideoGenPage() {
             <div className="flex-1 min-w-[180px]">
               <label className="label">Model</label>
               <select className="input" value={model} onChange={(e) => setModel(e.target.value)}>
-                {PUTER_VIDEO_MODELS.map((m) => (
+                {serverModels.length > 0 ? serverModels.map((m) => (
                   <option key={m.id} value={m.id}>{m.name}</option>
-                ))}
-                {serverModels.length > 0 && (
-                  <optgroup label="Server (Pollinations)">
-                    {serverModels.map((m) => (
-                      <option key={m.id} value={m.id}>{m.name}</option>
-                    ))}
-                  </optgroup>
-                )}
+                )) : <option value="json2video">json2video</option>}
               </select>
             </div>
 
@@ -286,7 +256,7 @@ export default function VideoGenPage() {
               <div className="mt-3 flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="text-sm text-gray-300 line-clamp-2">{current.prompt}</p>
-                  <p className="text-xs text-gray-600 mt-0.5">via Puter</p>
+                  <p className="text-xs text-gray-600 mt-0.5">via json2video</p>
                 </div>
                 <div className="flex gap-2 flex-shrink-0">
                   <button

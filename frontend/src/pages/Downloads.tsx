@@ -372,6 +372,16 @@ interface Release {
 
 const CHANGELOG: Release[] = [
   {
+    version: '15.38.0',
+    date: '2026-12-16',
+    summary: 'Video generation moved to json2video, and the desktop updater now surfaces updates properly.',
+    changes: [
+      { type: 'improved', text: 'Video generation uses json2video on the server (JSON2VIDEO_API_KEY) instead of the browser Puter flow' },
+      { type: 'fixed',    text: 'macOS updater bundles are published with a signed arch-named asset and the latest.json manifest includes darwin-aarch64, so in-app updates work' },
+      { type: 'improved', text: 'The desktop app checks for updates on launch and shows install/restart status in Settings → Updates' },
+    ],
+  },
+  {
     version: '15.37.3',
     date: '2026-12-13',
     summary: 'Desktop packaging fixes so 15.37 ships for Linux, Windows and macOS.',
