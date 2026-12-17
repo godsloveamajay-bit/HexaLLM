@@ -388,9 +388,7 @@ def update_model_settings(
 def reset_model_settings(variant_id: str, db: Session = Depends(get_db), _=Depends(require_admin)):
     """Drop all overrides for a variant, reverting to baked-in defaults."""
     from ..models.model_settings import ModelSettings
-    from ..services import model_router
     s = db.query(ModelSettings).filter(ModelSettings.variant_id == variant_id).first()
     if s:
         db.delete(s)
         db.commit()
-    model_router.set_sampling_override(variant_id, None)

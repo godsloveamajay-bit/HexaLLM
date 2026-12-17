@@ -345,7 +345,7 @@ def import_from_markdown(content: str, db: Session, user_id: int, overwrite: boo
     return imported_sessions, imported_messages, skipped_sessions, errors
 
 
-@router.post("/export", response_model=ExportResponse)
+@router.post("/export")
 async def export_chats(
     request: ExportRequest,
     db: Session = Depends(get_db),

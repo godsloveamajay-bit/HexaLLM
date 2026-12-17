@@ -656,7 +656,7 @@ export default function ChatPage() {
   const loadHubModels = async () => {
     try {
       const { data } = await api.get('/models')
-      setHubModels((data || []).filter((m: any) => m?.is_public !== false).map((m: any) => ({ slug: m.slug, name: m.name })))
+      setHubModels((data || []).map((m: any) => ({ slug: m.slug, name: m.name })))
     } catch {}
     if (!user) { setPluginModels([]); return }
     try {

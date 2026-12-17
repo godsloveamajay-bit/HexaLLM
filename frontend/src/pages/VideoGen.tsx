@@ -46,7 +46,9 @@ export default function VideoGenPage() {
   const [history, setHistory] = useState<GeneratedVideo[]>([])
 
   useEffect(() => {
-    api.get('/video/models').then(({ data }) => setServerModels((data?.json2video || []).filter((m: any) => m.available))).catch(() => {})
+    let mounted = true
+    api.get('/video/models').then(({ data }) => { if (mounted) setServerModels((data?.json2video || []).filter((m: any) => m.available)) }).catch(() => {})
+    return () => { mounted = false }
   }, [])
 
   const applyPreset = (prefix: string) => {
@@ -63,9 +65,13 @@ export default function VideoGenPage() {
       let finalPrompt = opts.prompt.trim()
       let enhanced: string | undefined
       if (opts.enhance) {
-        const { data } = await api.post('/image/enhance', { prompt: finalPrompt })
-        finalPrompt = data.prompt || finalPrompt
-        enhanced = finalPrompt
+        try {
+          const { data } = await api.post('/image/enhance', { prompt: finalPrompt })
+          finalPrompt = data.prompt || finalPrompt
+          enhanced = finalPrompt
+        } catch {
+          // Enhancement is best-effort; continue with original prompt.
+        }
       }
 
       const { data } = await api.post('/video/generate', {
@@ -73,7 +79,7 @@ export default function VideoGenPage() {
         model,
         seconds,
         size,
-      })
+      }, { timeout: 180000 })
       if (!data?.url) throw new Error('no video returned')
       const url = data.url
 
@@ -108,15 +114,18 @@ export default function VideoGenPage() {
   const download = async (url: string, prompt: string) => {
     try {
       const res = await fetch(url)
+      if (!res.ok) throw new Error('download failed')
       const blob = await res.blob()
       const a = document.createElement('a')
       const href = URL.createObjectURL(blob)
       a.href = href
       a.download = `hexallm-${prompt.slice(0, 40).replace(/\s+/g, '-')}.mp4`
+      document.body.appendChild(a)
       a.click()
-      setTimeout(() => URL.revokeObjectURL(href), 0)
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(href), 1000)
     } catch {
-      toast.error('Download failed')
+      window.open(url, '_blank', 'noopener,noreferrer')
     }
   }
 

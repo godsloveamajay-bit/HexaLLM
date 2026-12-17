@@ -54,6 +54,7 @@ export default function SettingsPage() {
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus>('idle')
   const [slang, setSlang] = useState(slangMode())
   const [updateVersion, setUpdateVersion] = useState<string | null>(null)
+  const [videoReady, setVideoReady] = useState<boolean | null>(null)
 
   // AI preferences
   const [variants, setVariants] = useState<{ id: string; label: string; ready: boolean }[]>([])
@@ -68,8 +69,30 @@ export default function SettingsPage() {
   })
   const [aiSaving, setAiSaving] = useState(false)
 
+  const refreshVideoStatus = async () => {
+    try {
+      const { data } = await api.get('/video/models')
+      const models = data?.json2video || []
+      setVideoReady(models.some((m: any) => m.available))
+    } catch {
+      setVideoReady(false)
+    }
+  }
+
   useEffect(() => {
-    api.get('/models/hexallm/variants').then(({ data }) => setVariants(data.variants || [])).catch(() => {})
+    let mounted = true
+    api.get('/models/hexallm/variants').then(({ data }) => { if (mounted) setVariants(data.variants || []) }).catch(() => {})
+    ;(async () => {
+      try {
+        const { data } = await api.get('/video/models')
+        if (!mounted) return
+        const models = data?.json2video || []
+        setVideoReady(models.some((m: any) => m.available))
+      } catch {
+        if (mounted) setVideoReady(false)
+      }
+    })()
+    return () => { mounted = false }
   }, [])
 
   const saveAI = async (e: React.FormEvent) => {
@@ -201,6 +224,35 @@ export default function SettingsPage() {
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-100">Settings</h1>
         <p className="text-gray-400 mt-1">Manage your account and preferences</p>
+      </div>
+
+      {/* Connection */}
+      <div className="card mb-5">
+        <div className="flex items-center gap-3 mb-4">
+          <div className="w-8 h-8 rounded-lg bg-primary-600/20 flex items-center justify-center">
+            <Globe className="w-4 h-4 text-primary-400" />
+          </div>
+          <h2 className="font-semibold text-gray-100">Connection</h2>
+        </div>
+        <dl className="space-y-3">
+          <div className="flex items-center justify-between py-1 border-b border-gray-800">
+            <dt className="text-sm text-gray-500">API endpoint</dt>
+            <dd className="text-sm text-gray-200 font-mono break-all text-right">{baseURL}</dd>
+          </div>
+          <div className="flex items-center justify-between py-1 border-b border-gray-800">
+            <dt className="text-sm text-gray-500">Desktop backend</dt>
+            <dd className="text-sm text-gray-200">{isTauri() ? 'Built-in local backend' : 'Server / web backend'}</dd>
+          </div>
+          <div className="flex items-center justify-between py-1 gap-3">
+            <dt className="text-sm text-gray-500">Video generation</dt>
+            <dd className="flex items-center gap-2">
+              <span className={"text-sm " + (videoReady === null ? 'text-gray-400' : videoReady ? 'text-green-400' : 'text-amber-400')}>
+                {videoReady === null ? 'Checking…' : videoReady ? 'Ready (json2video)' : 'Needs JSON2VIDEO_API_KEY on server'}
+              </span>
+              <button type="button" onClick={() => { setVideoReady(null); void refreshVideoStatus() }} className="text-xs text-gray-500 hover:text-gray-300">Refresh</button>
+            </dd>
+          </div>
+        </dl>
       </div>
 
       {/* Profile */}
@@ -456,27 +508,6 @@ export default function SettingsPage() {
             Update Password
           </button>
         </form>
-      </div>
-
-      {/* Connection */}
-      <div className="card mb-5">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="w-8 h-8 rounded-lg bg-primary-600/20 flex items-center justify-center">
-            <Globe className="w-4 h-4 text-primary-400" />
-          </div>
-          <h2 className="font-semibold text-gray-100">Connection</h2>
-        </div>
-        <dl className="space-y-3">
-          <div className="flex items-center justify-between py-1 border-b border-gray-800">
-            <dt className="text-sm text-gray-500">API endpoint</dt>
-            <dd className="text-sm text-gray-200 font-mono break-all text-right">{baseURL}</dd>
-          </div>
-          <div className="flex items-center justify-between py-1">
-            <dt className="text-sm text-gray-500">Desktop backend</dt>
-            <dd className="text-sm text-gray-200">{isTauri() ? 'Built-in local backend' : 'Server / web backend'}</dd>
-          </div>
-        </dl>
-        <p className="text-xs text-gray-500 mt-3">Video generation needs a server <span className="font-mono">JSON2VIDEO_API_KEY</span>. If a feature says “not configured”, the server admin must set its API key.</p>
       </div>
 
       {/* Updates */}
