@@ -697,10 +697,20 @@ except Exception as _exc:
 async def _result_from_sandbox(plugin: LoadedPlugin, tool: str, args: Dict[str, Any],
                                secrets: Dict[str, str], timeout: int) -> Tuple[str, float]:
     data_dir = plugin_data_dir(plugin.manifest.name)
-    harness = build_harness(plugin.path, plugin.manifest.entry_point, plugin.manifest, data_dir)
-    sb = Sandbox()
+    sb = Sandbox(extra_volumes=[
+        (os.path.abspath(plugin.path), "/workspace/_plugin", "ro"),
+        (os.path.abspath(data_dir), "/workspace/_data", "rw"),
+    ])
     try:
         code_path = os.path.join(sb.workspace, "_plugin_runner.py")
+        if sb._container_id:
+            harness = build_harness(
+                "/workspace/_plugin", plugin.manifest.entry_point, plugin.manifest, "/workspace/_data"
+            )
+            container_runner = "/workspace/_plugin_runner.py"
+        else:
+            harness = build_harness(plugin.path, plugin.manifest.entry_point, plugin.manifest, data_dir)
+            container_runner = code_path
         with open(code_path, "w") as f:
             f.write(harness)
 
@@ -710,15 +720,14 @@ async def _result_from_sandbox(plugin: LoadedPlugin, tool: str, args: Dict[str, 
 
         import subprocess as _sp
 
-        cmd = ["python3", code_path]
         if sb._container_id:
             proc = await asyncio.create_subprocess_exec(
-                "docker", "exec", "-i", sb._container_id, *cmd,
+                "docker", "exec", "-i", sb._container_id, "python3", container_runner,
                 stdin=_sp.PIPE, stdout=_sp.PIPE, stderr=_sp.PIPE,
             )
         else:
             proc = await asyncio.create_subprocess_exec(
-                *cmd, cwd=sb.workspace,
+                "python3", container_runner, cwd=sb.workspace,
                 stdin=_sp.PIPE, stdout=_sp.PIPE, stderr=_sp.PIPE,
             )
 

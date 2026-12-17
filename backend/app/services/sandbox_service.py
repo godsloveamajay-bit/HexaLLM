@@ -68,7 +68,8 @@ def _check_docker() -> bool:
         return False
 
 
-DOCKER_AVAILABLE = _check_docker()
+_DISABLE_DOCKER = os.environ.get("HEXA_SANDBOX_DISABLE_DOCKER", "").lower() in ("1", "true", "yes")
+DOCKER_AVAILABLE = False if _DISABLE_DOCKER else _check_docker()
 
 if DOCKER_AVAILABLE:
     logger.info("Sandbox: Docker available — spawning persistent containers per agent run")
@@ -96,9 +97,10 @@ class Sandbox:
       Falls back to subprocess inside a throwaway temp directory with hard timeout.
     """
 
-    def __init__(self):
+    def __init__(self, extra_volumes: Optional[List[tuple]] = None):
         self._cleaned = True
         self._container_id: Optional[str] = None
+        self._extra_volumes = extra_volumes or []
         self.workspace = ""
         os.makedirs(SANDBOX_BASE_CONTAINER, exist_ok=True)
         self.workspace = tempfile.mkdtemp(prefix="hexallm_sb_", dir=SANDBOX_BASE_CONTAINER)
@@ -217,23 +219,24 @@ class Sandbox:
 
     def _start_container(self) -> Optional[str]:
         container_name = f"hexallm-sb-{uuid.uuid4().hex[:8]}"
+        cmd = [
+            "docker", "run", "-d", "--init",
+            "--name", container_name,
+            "--network", "none",
+            "--memory", MEMORY_LIMIT,
+            "--cpus", CPUS,
+            f"--pids-limit={PIDS_LIMIT}",
+            "--cap-drop", "ALL",
+            "--security-opt", "no-new-privileges",
+            "--read-only",
+            "-v", f"{self._host_workspace}:/workspace:rw",
+        ]
+        for host_path, container_path, mode in self._extra_volumes:
+            cmd += ["-v", f"{host_path}:{container_path}:{mode}"]
+        cmd += ["-w", "/workspace", DOCKER_IMAGE, "tail", "-f", "/dev/null"]
         try:
             result = subprocess.run(
-                [
-                    "docker", "run", "-d", "--init",
-                    "--name", container_name,
-                    "--network", "none",
-                    "--memory", MEMORY_LIMIT,
-                    "--cpus", CPUS,
-                    f"--pids-limit={PIDS_LIMIT}",
-                    "--cap-drop", "ALL",
-                    "--security-opt", "no-new-privileges",
-                    "--read-only",
-                    "-v", f"{self._host_workspace}:/workspace:rw",
-                    "-w", "/workspace",
-                    DOCKER_IMAGE,
-                    "tail", "-f", "/dev/null",
-                ],
+                cmd,
                 capture_output=True, text=True, timeout=15, check=True,
             )
             cid = result.stdout.strip()
