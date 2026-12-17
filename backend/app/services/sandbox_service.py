@@ -39,9 +39,18 @@ _HOST_DATA_DIR = os.environ.get(
     "HEXA_HOST_DATA_DIR",
     _CONTAINER_DATA_DIR if _inside_container() else "/opt/hexallm/data",
 )
+def _default_sandbox_base() -> str:
+    if _inside_container() or (
+        os.path.isdir(_CONTAINER_DATA_DIR) and os.access(_CONTAINER_DATA_DIR, os.W_OK)
+    ):
+        return os.path.join(_CONTAINER_DATA_DIR, ".sandbox")
+    # Dev/CI hosts: /app does not exist and is not writable.
+    return os.path.join(tempfile.gettempdir(), "hexallm", ".sandbox")
+
+
 SANDBOX_BASE_CONTAINER = os.environ.get(
     "HEXA_SANDBOX_DIR",
-    os.path.join(_CONTAINER_DATA_DIR, ".sandbox"),
+    _default_sandbox_base(),
 )
 if os.environ.get("HEXA_HOST_DATA_DIR"):
     SANDBOX_BASE_HOST = SANDBOX_BASE_CONTAINER.replace(_CONTAINER_DATA_DIR, _HOST_DATA_DIR, 1)
@@ -88,8 +97,12 @@ class Sandbox:
     """
 
     def __init__(self):
+        self._cleaned = True
+        self._container_id: Optional[str] = None
+        self.workspace = ""
         os.makedirs(SANDBOX_BASE_CONTAINER, exist_ok=True)
         self.workspace = tempfile.mkdtemp(prefix="hexallm_sb_", dir=SANDBOX_BASE_CONTAINER)
+        self._cleaned = False
         # Host-side path for docker -v bind mounts
         if self.workspace.startswith(SANDBOX_BASE_CONTAINER):
             self._host_workspace = self.workspace.replace(
@@ -98,8 +111,6 @@ class Sandbox:
         else:
             self._host_workspace = self.workspace
         os.chmod(self.workspace, 0o777)
-        self._cleaned = False
-        self._container_id: Optional[str] = None
         self.mode = "docker" if DOCKER_AVAILABLE else "subprocess"
         self._bwrap = shutil.which("bwrap") is not None
         if self.mode == "subprocess" and self._bwrap:
@@ -193,11 +204,14 @@ class Sandbox:
         self._cleaned = True
         if self._container_id:
             self._kill_container(self._container_id)
-        if os.path.exists(self.workspace):
+        if self.workspace and os.path.exists(self.workspace):
             shutil.rmtree(self.workspace, ignore_errors=True)
 
     def __del__(self):
-        self.cleanup()
+        try:
+            self.cleanup()
+        except Exception:
+            pass
 
     # ── Container lifecycle ─────────────────────────────────────────────────
 

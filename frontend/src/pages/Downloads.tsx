@@ -372,11 +372,11 @@ interface Release {
 
 const CHANGELOG: Release[] = [
   {
-    version: '15.38.3',
+    version: '15.38.4',
     date: '2026-12-17',
-    summary: 'Plugin self-tests run on a clean database and setup hints are clearer.',
+    summary: 'Plugin self-tests run cleanly on CI and setup hints are clearer.',
     changes: [
-      { type: 'fixed',    text: 'Plugin self-tests create the audit tables first, so backend CI passes on a fresh database' },
+      { type: 'fixed',    text: 'Plugin self-tests create the audit tables first and the sandbox falls back to a writable temp directory, so backend CI passes on a fresh host' },
       { type: 'improved', text: 'Settings explains how to resolve “not configured” features and accepts Markdown chat imports' },
     ],
   },
