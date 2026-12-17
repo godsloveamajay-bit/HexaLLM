@@ -372,6 +372,16 @@ interface Release {
 
 const CHANGELOG: Release[] = [
   {
+    version: '15.38.2',
+    date: '2026-12-16',
+    summary: 'More setup/status fixes and polish for video generation and self-hosting.',
+    changes: [
+      { type: 'improved', text: 'Settings shows live video-generation readiness and the active API endpoint so misconfiguration is visible' },
+      { type: 'fixed',    text: 'Video generation handles timeouts/best-effort prompt enhancement and falls back cleanly when direct download is blocked' },
+      { type: 'improved', text: 'Self-host/dev compose defaults and OpenAI endpoint hints now match the actual API paths' },
+    ],
+  },
+  {
     version: '15.38.1',
     date: '2026-12-16',
     summary: 'Bug fixes for video generation, desktop updates, and app configuration.',

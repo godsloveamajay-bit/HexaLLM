@@ -55,6 +55,7 @@ export default function SettingsPage() {
   const [slang, setSlang] = useState(slangMode())
   const [updateVersion, setUpdateVersion] = useState<string | null>(null)
   const [videoReady, setVideoReady] = useState<boolean | null>(null)
+  const [appVersion, setAppVersion] = useState<string>('')
 
   // AI preferences
   const [variants, setVariants] = useState<{ id: string; label: string; ready: boolean }[]>([])
@@ -92,6 +93,9 @@ export default function SettingsPage() {
         if (mounted) setVideoReady(false)
       }
     })()
+    if (isTauri()) {
+      import('@tauri-apps/api/app').then(({ getVersion }) => getVersion()).then((v) => { if (mounted) setAppVersion(v) }).catch(() => {})
+    }
     return () => { mounted = false }
   }, [])
 
@@ -241,7 +245,7 @@ export default function SettingsPage() {
           </div>
           <div className="flex items-center justify-between py-1 border-b border-gray-800">
             <dt className="text-sm text-gray-500">Desktop backend</dt>
-            <dd className="text-sm text-gray-200">{isTauri() ? 'Built-in local backend' : 'Server / web backend'}</dd>
+            <dd className="text-sm text-gray-200">{isTauri() ? `Built-in local backend${appVersion ? ` (v${appVersion})` : ''}` : 'Server / web backend'}</dd>
           </div>
           <div className="flex items-center justify-between py-1 gap-3">
             <dt className="text-sm text-gray-500">Video generation</dt>
