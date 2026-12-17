@@ -11,9 +11,9 @@ interface GeneratedVideo {
 }
 
 const DURATIONS = [
-  { value: 4, label: '4 seconds' },
-  { value: 8, label: '8 seconds' },
-  { value: 12, label: '12 seconds' },
+  { value: 15, label: '15 seconds' },
+  { value: 30, label: '30 seconds' },
+  { value: 60, label: '60 seconds' },
 ]
 
 const SIZES = [
@@ -37,7 +37,7 @@ export default function VideoGenPage() {
   const [prompt, setPrompt] = useState('')
   const [model, setModel] = useState('json2video')
   const [serverModels, setServerModels] = useState<{ id: string; name: string; available: boolean }[]>([])
-  const [seconds, setSeconds] = useState(8)
+  const [seconds, setSeconds] = useState(30)
   const [size, setSize] = useState('1280x720')
   const [enhancePrompt, setEnhancePrompt] = useState(false)
   const [generating, setGenerating] = useState(false)
@@ -79,7 +79,7 @@ export default function VideoGenPage() {
         model,
         seconds,
         size,
-      }, { timeout: 180000 })
+      }, { timeout: 285000 })
       if (!data?.url) throw new Error('no video returned')
       const url = data.url
 
@@ -133,14 +133,14 @@ export default function VideoGenPage() {
     <div className="p-4 sm:p-6 max-w-5xl mx-auto">
       <div className="mb-6">
         <h1 className="text-2xl font-bold text-gray-100">Video cooking</h1>
-        <p className="text-gray-400 mt-1">Create short videos from a prompt via json2video</p>
+        <p className="text-gray-400 mt-1">Create short narrated videos from a prompt via json2video</p>
       </div>
 
       <div className="card mb-6">
         <form onSubmit={generate} className="space-y-4">
           <p className="text-xs text-gray-500 flex items-center gap-1.5">
             <Clapperboard className="w-3.5 h-3.5 text-primary-400" />
-            Rendered server-side with json2video. Set <code className="text-gray-400">JSON2VIDEO_API_KEY</code> on the server to enable.
+            Rendered server-side with json2video (100 credits per video). Set <code className="text-gray-400">JSON2VIDEO_API_KEY</code> on the server to enable.
           </p>
 
           <div>

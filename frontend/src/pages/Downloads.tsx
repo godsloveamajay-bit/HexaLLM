@@ -372,6 +372,15 @@ interface Release {
 
 const CHANGELOG: Release[] = [
   {
+    version: '15.38.6',
+    date: '2026-12-17',
+    summary: 'Video generation now produces real narrated videos instead of showing prompt text.',
+    changes: [
+      { type: 'fixed', text: 'json2video generation uses the reels API to turn prompts into narrated picture videos instead of rendering the prompt as on-screen text' },
+      { type: 'improved', text: 'Video duration choices match json2video reel lengths, and the UI shows the 100-credit cost per video' },
+    ],
+  },
+  {
     version: '15.38.5',
     date: '2026-12-17',
     summary: 'Puter is removed from generation flows, plugin self-tests run cleanly on CI, and setup hints are clearer.',
