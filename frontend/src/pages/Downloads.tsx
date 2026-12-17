@@ -374,8 +374,9 @@ const CHANGELOG: Release[] = [
   {
     version: '15.38.5',
     date: '2026-12-17',
-    summary: 'Plugin self-tests run cleanly on CI and setup hints are clearer.',
+    summary: 'Puter is removed from generation flows, plugin self-tests run cleanly on CI, and setup hints are clearer.',
     changes: [
+      { type: 'improved', text: 'Image, chat and video generation are fully server-side; Puter is no longer used or bundled in the app' },
       { type: 'fixed',    text: 'Plugin self-tests create the audit tables first and the sandbox falls back to a writable temp directory, so backend CI passes on a fresh host' },
       { type: 'fixed',    text: 'Sandboxed plugin calls work when Docker is available (plugin/data dirs are mounted and the runner path is container-relative); CI self-tests use the subprocess mode deterministically' },
       { type: 'fixed',    text: 'Backend CI installs the workflow scheduler dependency so the test suite can start the app on a clean runner' },
