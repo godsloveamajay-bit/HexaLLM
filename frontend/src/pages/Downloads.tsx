@@ -372,6 +372,15 @@ interface Release {
 
 const CHANGELOG: Release[] = [
   {
+    version: '15.38.3',
+    date: '2026-12-17',
+    summary: 'Plugin self-tests run on a clean database and setup hints are clearer.',
+    changes: [
+      { type: 'fixed',    text: 'Plugin self-tests create the audit tables first, so backend CI passes on a fresh database' },
+      { type: 'improved', text: 'Settings explains how to resolve “not configured” features and accepts Markdown chat imports' },
+    ],
+  },
+  {
     version: '15.38.2',
     date: '2026-12-16',
     summary: 'More setup/status fixes and polish for video generation and self-hosting.',

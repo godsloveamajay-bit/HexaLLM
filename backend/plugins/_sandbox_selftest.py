@@ -9,6 +9,9 @@ import sys
 sys.path.insert(0, ".")
 
 from app.services.plugin_service import PluginError, discover, registry
+from plugins._selftest_db import ensure_tables
+
+ensure_tables()
 
 found = discover()
 registry.refresh(enabled_names={n: True for n in found})

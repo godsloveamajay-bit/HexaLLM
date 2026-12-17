@@ -259,6 +259,8 @@ export default function SettingsPage() {
         </dl>
       </div>
 
+      <p className="text-xs text-gray-500 -mt-2 mb-5">If a feature says “not configured”, the server admin must set the related API key (e.g. <span className="font-mono">JSON2VIDEO_API_KEY</span>) and restart the backend.</p>
+
       {/* Profile */}
       <div className="card mb-5">
         <div className="flex items-center gap-3 mb-5">
@@ -617,8 +619,8 @@ export default function SettingsPage() {
           </button>
           <label className="btn-secondary cursor-pointer">
             <Upload className="w-4 h-4" />
-            Import chats (ZIP/JSONL)
-            <input type="file" accept=".zip,.jsonl" className="hidden" onChange={importChats} />
+            Import chats (ZIP/JSONL/MD)
+            <input type="file" accept=".zip,.jsonl,.md" className="hidden" onChange={importChats} />
           </label>
         </div>
       </div>

@@ -26,6 +26,9 @@ from app.core.database import SessionLocal
 from app.models.plugin import PluginCallLog
 from app.services import plugin_service
 from app.services.plugin_service import PluginRateLimited, registry
+from plugins._selftest_db import ensure_tables
+
+ensure_tables()
 
 results = []
 

@@ -18,6 +18,9 @@ sys.path.insert(0, ".")
 from app.core.database import SessionLocal
 from app.models.plugin import PluginCallLog
 from app.services import plugin_service
+from plugins._selftest_db import ensure_tables
+
+ensure_tables()
 from app.services.plugin_service import (
     audit_prune_loop,
     prune_audit,
