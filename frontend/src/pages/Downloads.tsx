@@ -378,6 +378,7 @@ const CHANGELOG: Release[] = [
     changes: [
       { type: 'fixed',    text: 'Plugin self-tests create the audit tables first and the sandbox falls back to a writable temp directory, so backend CI passes on a fresh host' },
       { type: 'fixed',    text: 'Sandboxed plugin calls work when Docker is available (plugin/data dirs are mounted and the runner path is container-relative); CI self-tests use the subprocess mode deterministically' },
+      { type: 'fixed',    text: 'Backend CI installs the workflow scheduler dependency so the test suite can start the app on a clean runner' },
       { type: 'improved', text: 'Settings explains how to resolve “not configured” features and accepts Markdown chat imports' },
     ],
   },
