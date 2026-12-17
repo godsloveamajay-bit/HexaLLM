@@ -495,7 +495,7 @@ const CHANGELOG: Release[] = [
     date: '2026-11-19',
     summary: 'A server-side video generation provider.',
     changes: [
-      { type: 'new',      text: 'Video generation can use a server-side Pollinations provider (requires POLLINATIONS_API_KEY); Puter stays the keyless default' },
+      { type: 'new',      text: 'Video generation can use a server-side Pollinations provider (requires POLLINATIONS_API_KEY)' },
     ],
   },
   {
