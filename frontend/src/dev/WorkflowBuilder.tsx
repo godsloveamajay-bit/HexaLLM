@@ -66,7 +66,7 @@ const PALETTE: { type: NodeType; label: string; blurb: string; tint: string }[] 
 ]
 
 const TOOLS = [
-  'web_search', 'code_exec', 'bash_exec', 'read_file', 'write_file', 'list_files', 'delegate',
+  'web_search', 'fetch_url', 'get_time', 'get_weather', 'code_exec', 'bash_exec', 'read_file', 'write_file', 'list_files', 'delegate',
 ]
 
 const RUN_STATUS: Record<string, { icon: any; color: string }> = {

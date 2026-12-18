@@ -26,6 +26,7 @@ class ToolOut(BaseModel):
     prompt: str = ""
     status: str
     enabled: bool
+    network_enabled: bool = False
     run_count: int
     last_error: Optional[str] = None
     created_at: datetime
@@ -38,6 +39,7 @@ class ToolOut(BaseModel):
 class GenerateRequest(BaseModel):
     prompt: str
     model: str = "llama3:8B"
+    network_enabled: bool = False
 
 
 class ToolUpdate(BaseModel):
@@ -46,6 +48,7 @@ class ToolUpdate(BaseModel):
     input_description: Optional[str] = None
     code: Optional[str] = None
     enabled: Optional[bool] = None
+    network_enabled: Optional[bool] = None
 
 
 class TestRequest(BaseModel):
@@ -112,7 +115,9 @@ async def generate(
                 except Exception:
                     avail = []
                 gen_model = model_router.fast_model_for(avail) or gen_model
-    gen = await generate_tool(gen_model, data.prompt, existing)
+    gen = await generate_tool(
+        gen_model, data.prompt, existing, allow_network=data.network_enabled
+    )
     if gen.get("error"):
         raise HTTPException(status_code=422, detail=f"Could not generate a valid tool: {gen['error']}")
 
@@ -134,6 +139,7 @@ async def generate(
         prompt=data.prompt.strip(),
         status="pending",
         enabled=True,
+        network_enabled=data.network_enabled,
     )
     db.add(tool)
     db.commit()
@@ -162,6 +168,8 @@ def update_tool(
         tool.input_description = data.input_description
     if data.enabled is not None:
         tool.enabled = data.enabled
+    if data.network_enabled is not None:
+        tool.network_enabled = data.network_enabled
     db.commit()
     db.refresh(tool)
     return tool
@@ -209,7 +217,7 @@ async def test_tool(
     """Run the tool once in a fresh sandbox so a human can verify it before
     (or after) approving. Allowed at any status — this is the review step."""
     tool = _get_owned(db, tool_id, current_user.id)
-    sandbox = Sandbox()
+    sandbox = Sandbox(network_enabled=bool(tool.network_enabled))
     try:
         output = await run_generated_tool(tool.code, data.input, sandbox)
     finally:
@@ -218,7 +226,11 @@ async def test_tool(
     failed = output.lower().startswith("tool error") or "traceback" in output.lower()
     tool.last_error = output if failed else None
     db.commit()
-    return {"output": output, "sandbox": "docker" if DOCKER_AVAILABLE else "subprocess"}
+    return {
+        "output": output,
+        "sandbox": "docker" if DOCKER_AVAILABLE else "subprocess",
+        "network_enabled": bool(tool.network_enabled),
+    }
 
 
 @router.delete("/{tool_id}", status_code=204)

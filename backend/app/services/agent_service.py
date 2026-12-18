@@ -2,17 +2,28 @@ import re
 import json
 import time
 import asyncio
+import ipaddress
+import socket
 import subprocess
 import tempfile
 import os
 import glob
 import contextvars
+from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
+from urllib.parse import urljoin, urlparse
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+import httpx
+
 from .ollama_service import ollama
 
 
 TOOL_DESCRIPTIONS = {
     "web_search": "Search the web for current information. Input: search query string.",
+    "fetch_url": 'Fetch a public http(s) URL and return readable text. Input: URL string or JSON {"url": "..."}. Private/local addresses are blocked.',
+    "get_time": 'Get the current date and time. Input: optional timezone name such as "UTC" or "America/New_York", or JSON {"timezone": "..."}.',
+    "get_weather": 'Get current weather for a place. Input: place name or JSON {"location": "London", "units": "celsius|fahrenheit"}.',
     "code_exec": "Execute Python code and return stdout. Input: Python code string.",
     "bash_exec": "Run a bash shell command and return output. Input: bash command string.",
     "read_file": "Read a file's contents. Input: file path (workspace-relative or absolute).",
@@ -121,6 +132,194 @@ async def _web_search(query: str) -> str:
         )
     except Exception as e:
         return f"Search error: {e}"
+
+
+_WEATHER_CODES = {
+    0: "Clear sky",
+    1: "Mainly clear",
+    2: "Partly cloudy",
+    3: "Overcast",
+    45: "Fog",
+    48: "Depositing rime fog",
+    51: "Light drizzle",
+    53: "Moderate drizzle",
+    55: "Dense drizzle",
+    56: "Light freezing drizzle",
+    57: "Dense freezing drizzle",
+    61: "Slight rain",
+    63: "Moderate rain",
+    65: "Heavy rain",
+    66: "Light freezing rain",
+    67: "Heavy freezing rain",
+    71: "Slight snowfall",
+    73: "Moderate snowfall",
+    75: "Heavy snowfall",
+    77: "Snow grains",
+    80: "Slight rain showers",
+    81: "Moderate rain showers",
+    82: "Violent rain showers",
+    85: "Slight snow showers",
+    86: "Heavy snow showers",
+    95: "Thunderstorm",
+    96: "Thunderstorm with slight hail",
+    99: "Thunderstorm with heavy hail",
+}
+
+
+def _tool_input(input_str: str) -> Dict[str, Any]:
+    text = str(input_str or "").strip()
+    if not text:
+        return {}
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError:
+        return {"value": text}
+    if isinstance(parsed, dict):
+        return parsed
+    return {"value": text}
+
+
+async def _get_time(input_str: str) -> str:
+    data = _tool_input(input_str)
+    zone_name = str(data.get("timezone") or data.get("tz") or data.get("value") or "UTC")
+    try:
+        tz = ZoneInfo(zone_name)
+    except (ZoneInfoNotFoundError, ValueError) as e:
+        return f"Time error: unknown timezone {zone_name!r} ({e})"
+    now = datetime.now(tz)
+    utc = datetime.now(timezone.utc)
+    return json.dumps({
+        "timezone": zone_name,
+        "local_iso": now.isoformat(),
+        "local_time": now.strftime("%Y-%m-%d %H:%M:%S %Z"),
+        "weekday": now.strftime("%A"),
+        "utc_iso": utc.isoformat(),
+        "unix": int(utc.timestamp()),
+    }, indent=2)
+
+
+async def _get_weather(input_str: str) -> str:
+    data = _tool_input(input_str)
+    location = str(data.get("location") or data.get("city") or data.get("value") or "").strip()
+    if not location:
+        return "Weather error: provide a location, e.g. 'London' or JSON {\"location\": \"London\"}."
+    units = str(data.get("units") or "celsius").lower()
+    if units not in ("celsius", "fahrenheit"):
+        return "Weather error: units must be 'celsius' or 'fahrenheit'."
+    try:
+        async with httpx.AsyncClient(timeout=10, trust_env=False) as client:
+            geo_resp = await client.get(
+                "https://geocoding-api.open-meteo.com/v1/search",
+                params={"name": location, "count": 1, "language": "en", "format": "json"},
+            )
+            geo_resp.raise_for_status()
+            places = (geo_resp.json() or {}).get("results") or []
+            if not places:
+                return f"Weather: no location found for {location!r}."
+            place = places[0]
+            forecast_resp = await client.get(
+                "https://api.open-meteo.com/v1/forecast",
+                params={
+                    "latitude": place["latitude"],
+                    "longitude": place["longitude"],
+                    "current": "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m",
+                    "temperature_unit": units,
+                    "wind_speed_unit": "mph" if units == "fahrenheit" else "kmh",
+                    "timezone": "auto",
+                },
+            )
+            forecast_resp.raise_for_status()
+            forecast = forecast_resp.json() or {}
+        current = forecast.get("current") or {}
+        code = current.get("weather_code")
+        name = ", ".join(filter(None, [
+            place.get("name"), place.get("admin1"), place.get("country"),
+        ]))
+        return json.dumps({
+            "location": name,
+            "timezone": forecast.get("timezone"),
+            "observed_at": current.get("time"),
+            "weather": _WEATHER_CODES.get(code, f"Unknown code {code}"),
+            "temperature": current.get("temperature_2m"),
+            "temperature_unit": "°F" if units == "fahrenheit" else "°C",
+            "feels_like": current.get("apparent_temperature"),
+            "humidity_percent": current.get("relative_humidity_2m"),
+            "precipitation_mm": current.get("precipitation"),
+            "wind_speed": current.get("wind_speed_10m"),
+            "wind_speed_unit": "mph" if units == "fahrenheit" else "km/h",
+            "is_day": bool(current.get("is_day")),
+            "source": "Open-Meteo",
+        }, indent=2)
+    except Exception as e:
+        return f"Weather error: {e}"
+
+
+async def _validate_public_url(url: str) -> str:
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme not in ("http", "https") or not host:
+        raise ValueError("only http(s) URLs with a hostname are allowed")
+    if parsed.username or parsed.password:
+        raise ValueError("URL credentials are not allowed")
+    port = parsed.port or (443 if parsed.scheme == "https" else 80)
+    if port not in (80, 443):
+        raise ValueError("only ports 80 and 443 are allowed")
+    if host in ("localhost", "metadata.google.internal") or host.endswith(".localhost"):
+        raise ValueError("local addresses are not allowed")
+    infos = await asyncio.to_thread(socket.getaddrinfo, host, port, 0, socket.SOCK_STREAM)
+    for info in infos:
+        ip = ipaddress.ip_address(info[4][0])
+        if (
+            not ip.is_global
+            or ip.is_loopback
+            or ip.is_private
+            or ip.is_link_local
+            or ip.is_reserved
+            or ip.is_multicast
+            or ip.is_unspecified
+        ):
+            raise ValueError(f"non-public address not allowed: {ip}")
+    return url
+
+
+async def _fetch_url(input_str: str) -> str:
+    data = _tool_input(input_str)
+    url = str(data.get("url") or data.get("value") or "").strip()
+    if not url:
+        return "Fetch error: provide a public http(s) URL."
+    try:
+        async with httpx.AsyncClient(
+            timeout=10,
+            follow_redirects=False,
+            trust_env=False,
+            headers={"User-Agent": "HexaLLM"},
+        ) as client:
+            current = url
+            for _ in range(5):
+                current = await _validate_public_url(current)
+                response = await client.get(current)
+                location = response.headers.get("location")
+                if response.status_code in (301, 302, 303, 307, 308) and location:
+                    current = urljoin(current, location)
+                    continue
+                response.raise_for_status()
+                content_type = response.headers.get("content-type", "")
+                chunks = []
+                total = 0
+                async for chunk in response.aiter_bytes():
+                    total += len(chunk)
+                    if total > 200_000:
+                        chunks.append(b"\n[truncated]")
+                        break
+                    chunks.append(chunk)
+                text = b"".join(chunks).decode(response.encoding or "utf-8", errors="replace")
+                if "html" in content_type.lower():
+                    from bs4 import BeautifulSoup
+                    text = BeautifulSoup(text, "html.parser").get_text(" ", strip=True)
+                return f"URL: {current}\nStatus: {response.status_code}\n\n{text[:12000]}"
+            return "Fetch error: too many redirects."
+    except Exception as e:
+        return f"Fetch error: {e}"
 
 
 async def _code_exec(code: str) -> str:
@@ -247,6 +446,9 @@ async def _delegate_subagent(input_str: str) -> str:
 
 _TOOL_FUNCS = {
     "web_search": _web_search,
+    "fetch_url": _fetch_url,
+    "get_time": _get_time,
+    "get_weather": _get_weather,
     "code_exec": _code_exec,
     "bash_exec": _bash_exec,
     "read_file": _read_file,

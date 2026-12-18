@@ -129,6 +129,11 @@ def _migrate_db():
         if "max_tokens" not in key_cols:
             conn.execute(text("ALTER TABLE api_keys ADD COLUMN max_tokens INTEGER"))
 
+        if inspector.has_table("generated_tools"):
+            tool_cols = {c["name"] for c in inspector.get_columns("generated_tools")}
+            if "network_enabled" not in tool_cols:
+                conn.execute(text("ALTER TABLE generated_tools ADD COLUMN network_enabled BOOLEAN DEFAULT 0"))
+
         # Workflows — the visual-DAG engine reuses the `workflows` table and
         # adds node/edge/execution tables plus the legacy task-runner columns
         # so the existing Workflows page keeps working.

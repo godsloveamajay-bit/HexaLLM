@@ -71,7 +71,7 @@ class ChatMessageOut(BaseModel):
 class AgentTaskCreate(BaseModel):
     task: str
     model: str = "llama3:8B"
-    tools: List[str] = ["web_search", "code_exec", "read_file"]
+    tools: List[str] = ["web_search", "fetch_url", "get_time", "get_weather", "code_exec", "read_file"]
     max_steps: int = 10
     system_prompt: Optional[str] = None
     mcp_server_ids: List[int] = []

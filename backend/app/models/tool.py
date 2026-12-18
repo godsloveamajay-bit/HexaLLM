@@ -20,6 +20,7 @@ class GeneratedTool(Base):
     prompt = Column(Text, default="")                  # the user's request that generated it
     status = Column(String, default="pending")         # pending | approved | rejected
     enabled = Column(Boolean, default=True)            # toggle off without deleting
+    network_enabled = Column(Boolean, default=False)
     run_count = Column(Integer, default=0)
     last_error = Column(Text, nullable=True)
     created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))

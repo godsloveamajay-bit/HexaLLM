@@ -94,11 +94,17 @@ class Sandbox:
       and installed packages across steps.
 
     Without Docker:
-      Falls back to subprocess inside a throwaway temp directory with hard timeout.
+      Falls back to bwrap or subprocess inside a throwaway temp directory.
+      Network access is unavailable unless network_enabled is set.
     """
 
-    def __init__(self, extra_volumes: Optional[List[tuple]] = None):
+    def __init__(
+        self,
+        extra_volumes: Optional[List[tuple]] = None,
+        network_enabled: bool = False,
+    ):
         self._cleaned = True
+        self.network_enabled = network_enabled
         self._container_id: Optional[str] = None
         self._extra_volumes = extra_volumes or []
         self.workspace = ""
@@ -222,7 +228,7 @@ class Sandbox:
         cmd = [
             "docker", "run", "-d", "--init",
             "--name", container_name,
-            "--network", "none",
+            "--network", "bridge" if self.network_enabled else "none",
             "--memory", MEMORY_LIMIT,
             "--cpus", CPUS,
             f"--pids-limit={PIDS_LIMIT}",
@@ -321,8 +327,18 @@ class Sandbox:
             "--bind", self.workspace, "/var/tmp",
             "--proc", "/proc",
             "--dev", "/dev",
-            "--unshare-all",
-            "--unshare-net",
+        ]
+        if self.network_enabled:
+            bwrap_cmd += [
+                "--unshare-user",
+                "--unshare-ipc",
+                "--unshare-pid",
+                "--unshare-uts",
+                "--unshare-cgroup",
+            ]
+        else:
+            bwrap_cmd += ["--unshare-all", "--unshare-net"]
+        bwrap_cmd += [
             "--die-with-parent",
             "--chdir", "/var/tmp",
             *cmd,

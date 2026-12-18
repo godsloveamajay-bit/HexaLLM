@@ -1,6 +1,6 @@
 {
   "name": "hexallm-frontend",
-  "version": "15.38.6",
+  "version": "15.38.7",
   "private": true,
   "type": "module",
   "scripts": {

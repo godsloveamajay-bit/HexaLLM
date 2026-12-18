@@ -1,3 +1,4 @@
+import asyncio
 import json
 
 from app.services import agent_service
@@ -33,3 +34,23 @@ def test_agent_code_exec(client, monkeypatch):
     data = r.json()
     assert data["status"] == "completed"
     assert "4" in (data.get("result") or "")
+
+
+def test_realtime_tools_registered():
+    for name in ("fetch_url", "get_time", "get_weather"):
+        assert name in agent_service.TOOL_DESCRIPTIONS
+        assert name in agent_service._TOOL_FUNCS
+
+
+def test_get_time_returns_current_utc():
+    out = asyncio.run(agent_service._get_time("UTC"))
+    data = json.loads(out)
+    assert data["timezone"] == "UTC"
+    assert "T" in data["utc_iso"]
+    assert data["unix"] > 0
+
+
+def test_fetch_url_blocks_private_addresses():
+    out = asyncio.run(agent_service._fetch_url("http://127.0.0.1/"))
+    assert out.startswith("Fetch error")
+    assert "non-public address" in out

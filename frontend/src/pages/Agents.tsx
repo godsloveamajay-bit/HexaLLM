@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
-import { Bot, Play, ChevronDown, ChevronRight, Globe, Code2, FileText, Check, Loader2, Search, BarChart2, Sliders, Server, Brain, Terminal, ShieldCheck, ShieldAlert, Wrench, GitBranch, FolderSearch, Clock, Zap, Paperclip, X, Image as ImageIcon } from 'lucide-react'
+import { Bot, Play, ChevronDown, ChevronRight, Globe, Code2, FileText, Check, Loader2, Search, BarChart2, Sliders, Server, Brain, Terminal, ShieldCheck, ShieldAlert, Wrench, GitBranch, FolderSearch, Clock, CloudSun, Link2, Zap, Paperclip, X, Image as ImageIcon } from 'lucide-react'
 import api, { baseURL } from '../lib/api'
 import { loadModelOptions, defaultModelValue, ModelOption } from '../lib/models'
 import { useAuth } from '../store/auth'
@@ -34,6 +34,9 @@ interface AgentRun {
 
 const TOOL_ICONS: Record<string, any> = {
   web_search: Globe,
+  fetch_url: Link2,
+  get_time: Clock,
+  get_weather: CloudSun,
   code_exec: Code2,
   bash_exec: Terminal,
   read_file: FileText,
@@ -42,7 +45,7 @@ const TOOL_ICONS: Record<string, any> = {
   delegate: GitBranch,
 }
 
-const AVAILABLE_TOOLS = ['web_search', 'code_exec', 'bash_exec', 'read_file', 'write_file', 'list_files']
+const AVAILABLE_TOOLS = ['web_search', 'fetch_url', 'get_time', 'get_weather', 'code_exec', 'bash_exec', 'read_file', 'write_file', 'list_files']
 
 interface Persona {
   id: string
@@ -59,7 +62,7 @@ const PERSONAS: Persona[] = [
     label: 'Research Assistant',
     description: 'Searches the web and synthesizes information',
     icon: Search,
-    tools: ['web_search', 'read_file'],
+    tools: ['web_search', 'fetch_url', 'get_time', 'get_weather', 'read_file'],
     systemPrompt: 'You are a meticulous research assistant. Your goal is to find accurate, up-to-date information and present it in a clear, structured way with sources cited.',
   },
   {

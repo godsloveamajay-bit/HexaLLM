@@ -25,7 +25,7 @@ interface Workflow {
   created_at: string
 }
 
-const AVAILABLE_TOOLS = ['web_search', 'code_exec', 'read_file', 'write_file']
+const AVAILABLE_TOOLS = ['web_search', 'fetch_url', 'get_time', 'get_weather', 'code_exec', 'read_file', 'write_file']
 
 const SCHEDULE_PRESETS = [
   { label: 'Manual only', value: 'manual' },

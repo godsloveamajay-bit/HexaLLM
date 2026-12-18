@@ -372,6 +372,16 @@ interface Release {
 
 const CHANGELOG: Release[] = [
   {
+    version: '15.38.7',
+    date: '2026-12-18',
+    summary: 'Agents can use live time, weather and public web pages, and generated tools can opt into network access.',
+    changes: [
+      { type: 'new', text: 'Added get_time, get_weather and SSRF-protected fetch_url agent tools, enabled by default in Agents, Workflows and Personas' },
+      { type: 'new', text: 'Generated tools now have a per-tool network toggle; outbound access stays off until you enable it' },
+      { type: 'improved', text: 'Weather uses Open-Meteo and public URL fetches block local/private addresses, credentials and redirects to non-public hosts' },
+    ],
+  },
+  {
     version: '15.38.6',
     date: '2026-12-17',
     summary: 'Video generation now produces real narrated videos instead of showing prompt text.',

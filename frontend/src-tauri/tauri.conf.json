@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "HexaLLM",
-  "version": "15.38.6",
+  "version": "15.38.7",
   "identifier": "ai.hexallm.app",
   "build": {
     "frontendDist": "../dist",

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import {
   Wrench, Sparkles, Check, X, Trash2, Play, Pencil, Save, ShieldCheck,
-  ChevronDown, ChevronRight, Loader2, AlertTriangle, Power,
+  ChevronDown, ChevronRight, Loader2, AlertTriangle, Power, Globe,
 } from 'lucide-react'
 import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter'
 import { oneDark } from 'react-syntax-highlighter/dist/esm/styles/prism'
@@ -17,7 +17,7 @@ SyntaxHighlighter.registerLanguage('python', py)
 interface Tool {
   id: number; name: string; description: string; input_description: string
   code: string; prompt: string; status: 'pending' | 'approved' | 'rejected'
-  enabled: boolean; run_count: number; last_error?: string | null
+  enabled: boolean; network_enabled: boolean; run_count: number; last_error?: string | null
   created_at: string; approved_at?: string | null
 }
 
@@ -33,6 +33,7 @@ export default function ToolsPage() {
   const [models, setModels] = useState<ModelOption[]>([])
   const [prompt, setPrompt] = useState('')
   const [model, setModel] = useState('')
+  const [networkEnabled, setNetworkEnabled] = useState(false)
   const [generating, setGenerating] = useState(false)
 
   const load = () => api.get('/tools').then(({ data }) => setTools(data)).catch(() => {})
@@ -48,7 +49,7 @@ export default function ToolsPage() {
     if (!prompt.trim()) return
     setGenerating(true)
     try {
-      const { data } = await api.post('/tools/generate', { prompt: prompt.trim(), model })
+      const { data } = await api.post('/tools/generate', { prompt: prompt.trim(), model, network_enabled: networkEnabled })
       setTools((t) => [data, ...t])
       setPrompt('')
       toast.success(`Drafted “${data.name}” — review and approve it below`)
@@ -105,6 +106,11 @@ export default function ToolsPage() {
             {generating ? <><Loader2 className="w-4 h-4 animate-spin" /> Writing…</> : <><Sparkles className="w-4 h-4" /> Generate tool</>}
           </button>
         </div>
+        <label className="flex items-center gap-2 text-xs text-gray-400 mt-3 cursor-pointer">
+          <input type="checkbox" checked={networkEnabled} onChange={(e) => setNetworkEnabled(e.target.checked)} className="accent-primary-500" />
+          <Globe className="w-3.5 h-3.5 text-blue-400" />
+          Allow this tool to access the internet when it runs
+        </label>
         <p className="text-xs text-gray-600 mt-2 flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-green-500" />
           Generated code never runs until you approve it — and even then only inside the isolated sandbox.
@@ -181,6 +187,11 @@ function ToolCard({ tool, onPatch, onAct, onRemove }: {
                 <Power className="w-3 h-3" /> {tool.enabled ? 'enabled' : 'disabled'}
               </button>
             )}
+            <button onClick={() => onPatch(tool.id, { network_enabled: !tool.network_enabled })}
+              className={clsx('badge inline-flex items-center gap-1', tool.network_enabled ? 'bg-blue-900/30 text-blue-400' : 'bg-gray-800 text-gray-500')}
+              title={tool.network_enabled ? 'Network on — click to block outbound access' : 'Network off — click to allow outbound access'}>
+              <Globe className="w-3 h-3" /> {tool.network_enabled ? 'network on' : 'network off'}
+            </button>
             {tool.run_count > 0 && <span className="text-xs text-gray-600">{tool.run_count} runs</span>}
           </div>
           <p className="text-sm text-gray-300 mt-1.5">{tool.description}</p>

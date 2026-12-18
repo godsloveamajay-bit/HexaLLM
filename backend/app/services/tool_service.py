@@ -22,7 +22,7 @@ REQUIREMENTS:
 - Read every parameter from `input`. If the tool needs structured arguments,
   parse JSON from `input` inside run() (e.g. data = json.loads(input)).
 - Use only the Python standard library. No pip packages.
-- Do NOT access the network or the file system unless the request explicitly asks for it.
+- Access the network only when network access is enabled; then use only the standard library and public http(s) URLs. Do not access the file system unless requested.
 - Be robust: wrap risky logic in try/except and RETURN a helpful error string
   instead of raising.
 - Top-level code must be ONLY imports and the single function definition.
@@ -101,11 +101,17 @@ def parse_tool_response(raw: str) -> Dict:
 
 
 async def generate_tool(
-    model: str, request: str, existing_names: Optional[List[str]] = None
+    model: str,
+    request: str,
+    existing_names: Optional[List[str]] = None,
+    allow_network: bool = False,
 ) -> Dict:
     """Ask the LLM to write a tool. Returns a dict with name/description/
     input_description/code/error (error is None on success)."""
-    user = f"Capability requested:\n{request.strip()}"
+    user = (
+        f"Capability requested:\n{request.strip()}\n\n"
+        f"Network access: {'enabled' if allow_network else 'disabled'}"
+    )
     if existing_names:
         user += f"\n\nThese tool names are already taken, pick a different one: {', '.join(existing_names)}"
 

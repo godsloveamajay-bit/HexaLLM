@@ -53,9 +53,9 @@ def _clean_images(images) -> Optional[List[str]]:
     return cleaned or None
 
 
-def _build_dynamic_tools(db: Session, user_id: int, tool_ids: List[int], sandbox):
+def _build_dynamic_tools(db: Session, user_id: int, tool_ids: List[int]):
     """Load the user's approved+enabled generated tools and wrap each as a
-    sandboxed callable the agent loop can dispatch to."""
+    sandboxed callable with its own network policy."""
     if not tool_ids:
         return {}
     tools = db.query(GeneratedTool).filter(
@@ -66,8 +66,12 @@ def _build_dynamic_tools(db: Session, user_id: int, tool_ids: List[int], sandbox
     ).all()
     out = {}
     for t in tools:
-        async def _f(inp, _code=t.code):
-            return await run_generated_tool(_code, inp, sandbox)
+        async def _f(inp, _code=t.code, _network=bool(t.network_enabled)):
+            sandbox = Sandbox(network_enabled=_network)
+            try:
+                return await run_generated_tool(_code, inp, sandbox)
+            finally:
+                sandbox.cleanup()
         desc = t.description
         if t.input_description:
             desc = f"{desc} Input: {t.input_description}"
@@ -154,7 +158,7 @@ async def run_agent_task(
     usage = {}
     try:
         mcp_clients = _resolve_mcp_clients(db, data.mcp_server_ids, current_user.id)
-        dynamic_tools = _build_dynamic_tools(db, current_user.id, data.generated_tool_ids, sandbox)
+        dynamic_tools = _build_dynamic_tools(db, current_user.id, data.generated_tool_ids)
         images = _clean_images(data.images)
         eff_model = await _resolve_agent_model(data.model, data.task, has_image=bool(images))
         result = await run_agent(
@@ -232,7 +236,7 @@ async def run_agent_stream(
 
         mcp_clients = _resolve_mcp_clients(gen_db, data.mcp_server_ids, user_id)
         sandbox = Sandbox()
-        dynamic_tools = _build_dynamic_tools(gen_db, user_id, data.generated_tool_ids, sandbox)
+        dynamic_tools = _build_dynamic_tools(gen_db, user_id, data.generated_tool_ids)
 
         async def agent_task():
             try:
